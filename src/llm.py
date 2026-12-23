@@ -22,9 +22,13 @@ class LLMError(Exception):
 @lru_cache(maxsize=2)
 def _create_client(api_key: str) -> genai.Client:
     """Create the Gemini client once per key and reuse it."""
-    # The timeout is in milliseconds, so this is two minutes.
     return genai.Client(
-        api_key=api_key, http_options=types.HttpOptions(timeout=120_000)
+        api_key=api_key,
+        http_options=types.HttpOptions(
+            timeout=config.REQUEST_TIMEOUT * 1000,  # Gemini wants milliseconds
+            # The library must not retry by itself: we do it below.
+            retry_options=types.HttpRetryOptions(attempts=1),
+        ),
     )
 
 
@@ -58,12 +62,17 @@ def _friendly_message(error: errors.APIError) -> str:
     return f"Gemini could not handle this request (error {error.code})."
 
 
-def _call_with_retries(request: Callable):
-    """Run request() and try again if the problem is likely to be temporary."""
+def _call_with_retries(request: Callable, models: list[str]):
+    """Run request(model) and try again if the problem is probably temporary.
+
+    With two models in the list, the tries switch between them: first, second,
+    first, second. When one model is busy, the other one often works.
+    """
     for attempt in range(config.MAX_ATTEMPTS):
         is_last_attempt = attempt == config.MAX_ATTEMPTS - 1
+        model = models[attempt % len(models)]
         try:
-            return request()
+            return request(model)
         except errors.APIError as error:
             # 429 = too many requests, 5xx = a problem on Google's side.
             # Other errors (such as a wrong key) will not fix themselves.
@@ -86,15 +95,16 @@ def generate_raw_json(prompt: str, system: str, schema: type) -> str:
     """Ask Gemini for an answer in JSON that follows a Pydantic schema."""
     client = _get_client()
     response = _call_with_retries(
-        lambda: client.models.generate_content(
-            model=config.CHAT_MODEL,
+        lambda model: client.models.generate_content(
+            model=model,
             contents=prompt,
             config=types.GenerateContentConfig(
                 system_instruction=system,
                 response_mime_type="application/json",
                 response_schema=schema,
             ),
-        )
+        ),
+        models=[config.CHAT_MODEL, config.BACKUP_CHAT_MODEL],
     )
     # The text can be empty, for example when a safety filter blocks the reply.
     if not response.text:
@@ -141,13 +151,15 @@ def _embed(texts: list[str]) -> list[list[float]]:
         # gemini-embedding-2 merges all of them into ONE vector.
         contents = [types.Content(parts=[types.Part(text=text)]) for text in batch]
         response = _call_with_retries(
-            lambda: client.models.embed_content(
-                model=config.EMBEDDING_MODEL,
+            lambda model: client.models.embed_content(
+                model=model,
                 contents=contents,
                 config=types.EmbedContentConfig(
                     output_dimensionality=config.EMBEDDING_SIZE
                 ),
-            )
+            ),
+            # No backup here: vectors of different models cannot be compared.
+            models=[config.EMBEDDING_MODEL],
         )
         vectors.extend(item.values for item in response.embeddings or [])
 

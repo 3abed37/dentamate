@@ -59,3 +59,28 @@ def test_prompt_contains_the_strict_rules_and_the_arabic_option():
     assert "Some lecture text" in qa.build_prompt("q", chunks, False)
     assert "Egyptian Arabic" in qa.build_prompt("q", chunks, True)
     assert "Egyptian Arabic" not in qa.build_prompt("q", chunks, False)
+
+
+def test_answer_language_follows_the_question():
+    # "\u0644\u064a\u0647" is the Arabic word for "why".
+    assert "Egyptian Arabic" in qa.language_rule("\u0644\u064a\u0647 rubber dam?")
+    assert "in English." in qa.language_rule("Why a rubber dam?")
+
+
+def test_list_items_get_their_own_lines():
+    text = "Advantages: - Keeps the field dry. - A non-latex sheet."
+    assert qa.split_list_items(text) == (
+        "Advantages:\n- Keeps the field dry.\n- A non-latex sheet."
+    )
+
+
+def test_explained_terms_must_be_in_the_lecture():
+    explanation = "- A (Gingivitis): wrong term\nB (Gingiva): right term"
+    lecture = "A bad clamp can injure the gingiva."
+    assert qa.clean_explanation(explanation, lecture) == "B (Gingiva): right term"
+
+
+def test_explanation_lines_with_strange_letters_are_removed():
+    # "\u0e31\u0e19" are Thai letters.
+    explanation = "A (Clamp): bad \u0e31\u0e19\nB (Clamp): good"
+    assert qa.clean_explanation(explanation, "clamp") == "B (Clamp): good"

@@ -88,5 +88,7 @@ def install(monkeypatch, tmp_path) -> None:
     monkeypatch.setattr(llm, "embed_documents", embed_documents)
     monkeypatch.setattr(llm, "embed_query", embed_query)
     monkeypatch.setattr(llm, "generate_raw_json", generate_raw_json)
+    # The fake vectors only compare words, so their distances are larger.
+    monkeypatch.setattr(config, "MAX_DISTANCE", 0.75)
     monkeypatch.setattr(config, "CHROMA_DIR", tmp_path / "chroma_db")
     indexer._get_database.cache_clear()
