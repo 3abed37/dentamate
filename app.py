@@ -450,7 +450,7 @@ def show_about() -> None:
             <div><h3>{t("about_2_title")}</h3><p>{t("about_2_text")}</p></div>
             <div><h3>{t("about_3_title")}</h3><p>{t("disclaimer")}</p>
             <h3>{t("team")}</h3>
-            <p>Student Name 1, Student Name 2, Student Name 3</p></div>
+            <p dir="ltr">Abdalla Hamada Abdelazim<br>Youssef Mohamed Hamada<br>Khaled Osama Abdelfattah</p></div>
             </div>
             """
         )
