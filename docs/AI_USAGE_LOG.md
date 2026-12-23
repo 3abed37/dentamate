@@ -8,5 +8,5 @@ Claude wrote this log from its work with the team. "We" means the team.
 | 2026-12-23 | Claude | Put the site online, with more color and movement | Design rejected later | The drawings and fonts looked childish |
 | 2026-12-23 | Claude | One long page, calmer drawings, better colors, an Arabic site and a new dark mode | Accepted | The dark mode button had a defect, which was fixed |
 | 2026-12-23 | Claude | Improve the Arabic explanations | Accepted | Small Arabic mistakes still happen |
-| 2026-12-24 | Claude | Draft the user guide, test results, report and this page | Draft | The team still has to review the 10 answers |
+| 2026-12-24 | Claude | Draft the user guide, test results, report and this page | Draft | Claude also compared the 10 answers with the lecture |
 | 2026-12-23 and 24 | Google Gemini (inside the app) | Answer the test questions | Checked for pages only | See [EVALUATION.md](EVALUATION.md) |

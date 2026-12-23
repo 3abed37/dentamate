@@ -41,9 +41,11 @@ hard to check.
 
 | Member | Part |
 |--------|------|
-| Abdalla Hamada Abdelazim | Idea and working with the AI |
+| Abdalla Hamada Abdelazim | Working with the AI and the design decisions |
 | Youssef Mohamed Hamada | Testing the app and the user guide |
 | Khaled Osama Abdelfattah | Checking the AI answers and the report |
+
+The idea came from the three of us together.
 
 ## How we used AI
 
@@ -67,11 +69,14 @@ More details: [evaluation](docs/EVALUATION.md) and [AI usage log](docs/AI_USAGE_
 ## Test results (24 December 2026)
 
 - 10 questions on the 4-page sample lecture: an expected page was shown for all 8
-  normal questions, and both trap questions were refused. This checks the pages
-  only. Our own reading of the answers is not finished yet.
+  normal questions, and both trap questions were refused. Claude compared the
+  answers with the lecture: 9 of 10 were fully correct, and one had a wrong Arabic
+  word. No person has checked them yet.
+- One test with a strange input failed: a question about "step -5" was answered
+  with step 5. This is still open.
 - All 65 automatic tests passed. They use a fake AI, so they check our code and not
   the quality of the AI.
-- The sample lecture was made for testing. Results on long, real lectures may be
+- No dental student has tried the app yet. The sample lecture was made for testing. Results on long, real lectures may be
   weaker.
 
 ## Quick start (Windows)

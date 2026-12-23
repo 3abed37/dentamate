@@ -13,7 +13,8 @@
 - Lecture: `sample_lecture.pdf`, 4 pages, made for testing (not real course content)
 - Questions: 8 normal (2 of them in Arabic) and 2 traps
 - Date and models: 24 December 2026, `gemini-3.5-flash-lite` and `gemini-embedding-2`
-- The script was run by Claude. The team's own review is not finished yet
+- Claude ran the script and compared the answers with the lecture. No person has
+  checked them yet
 
 ## 2. Criteria
 
@@ -31,9 +32,9 @@ not prove that the answer is right.
 
 | Measure | Result |
 |---------|--------|
-| Correct answers | Not reviewed yet |
+| Fully correct answers | 9 of 10 (one had a wrong Arabic word) |
 | Correct page citations | 10 of 10 (automatic) |
-| Answers with a hallucination | Not reviewed yet |
+| Explanations with a detail that is not in the lecture | 2 of 10 ("metal" clamp) |
 | Trap questions refused | 2 of 2 |
 | Average Egyptian-Arabic quality | Not reviewed yet |
 
@@ -50,6 +51,7 @@ yet and may give weaker results.
 | What precautions should I remember? | It wrote "Gingivitis" for the gum, instead of "gingiva" | The AI copied the example in our prompt | New example, and a check that each English term is in the lecture (`clean_terms`) | "Gingiva" in 3 of 3 repeats |
 | Which instruments or materials are mentioned? | It called the rubber dam clamp "شاش كلوتش", which means nothing | We asked for an Arabic name of each term, and the AI invented one | The term stays in English, and the AI explains only its meaning | No invented names in 7 questions, asked twice. Small spelling mistakes still happen |
 | What is the function of the clamp forceps? | One Arabic line had a wrong word and Thai letters | The small model is weaker in Arabic | We remove lines with strange letters and ask only for hard terms | No strange letters in the 10 answers of 24 December |
+| What happens on step -5 of the procedure? | It answered with step 5 | The AI ignored the minus sign | Nothing yet | Still open |
 | Who won the 2018 world cup? | Refused, but only by the AI, not by our distance check | `MAX_DISTANCE` was too high (0.75) | Lowered to 0.5 after measuring distances | Refused without asking the AI |
 
 These problems were found by the AI coding assistant (Claude) on the sample lecture
