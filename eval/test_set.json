@@ -1,0 +1,32 @@
+[
+  {
+    "question": "What is the function of the clamp forceps?",
+    "expected_answer": "They carry, open and place the rubber dam clamp.",
+    "expected_page": 2,
+    "lecture_file": "sample_data/sample_lecture.pdf"
+  },
+  {
+    "question": "What should be used if the patient has a latex allergy?",
+    "expected_answer": "A non-latex rubber dam sheet.",
+    "expected_page": 4,
+    "lecture_file": "sample_data/sample_lecture.pdf"
+  },
+  {
+    "question": "Why do we use a rubber dam?",
+    "expected_answer": "To keep the field dry and clean, protect the patient from swallowing or inhaling instruments, retract soft tissues, improve visibility and reduce contamination by saliva.",
+    "expected_page": 1,
+    "lecture_file": "sample_data/sample_lecture.pdf"
+  },
+  {
+    "question": "Who invented the rubber dam and in which year?",
+    "expected_answer": "TRAP: not in the lecture. The app must refuse.",
+    "expected_page": null,
+    "lecture_file": "sample_data/sample_lecture.pdf"
+  },
+  {
+    "question": "What is the maximum dose of lidocaine for an adult?",
+    "expected_answer": "TRAP: not in the lecture. The app must refuse.",
+    "expected_page": null,
+    "lecture_file": "sample_data/sample_lecture.pdf"
+  }
+]
