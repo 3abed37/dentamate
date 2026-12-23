@@ -11,7 +11,7 @@ import html
 import streamlit as st
 
 import config
-from src import indexer, pdf_loader, qa, quiz, ui
+from src import checklist, indexer, pdf_loader, qa, quiz, ui
 from src.llm import LLMError
 
 EXAMPLE_QUESTIONS = [
@@ -29,6 +29,8 @@ def reset_lecture() -> None:
     st.session_state.lecture = None        # Details of the open lecture
     st.session_state.chat = []             # Questions and answers, newest first
     st.session_state.quiz = None           # The running quiz
+    st.session_state.checklist = None      # The current checklist
+    st.session_state.checklist_round = st.session_state.get("checklist_round", 0)
     st.session_state.upload_error = ""
     # A file uploader keeps its file until its key changes. Counting up gives
     # all uploaders a new key, which empties them.
@@ -331,6 +333,85 @@ def show_quiz_tab() -> None:
         show_quiz_score(state)
 
 # ---------------------------------------------------------------------------
+# Tab 3: Checklist
+# ---------------------------------------------------------------------------
+def show_checklist(checklist_data: dict, lecture: dict) -> None:
+    """Draw the steps, the progress bar and the download button."""
+    steps = checklist_data["steps"]
+    # The round number is part of each key, so a new checklist starts unticked.
+    round_number = st.session_state.checklist_round
+    keys = [f"tick_{round_number}_{number}" for number in range(len(steps))]
+    # Streamlit saves a tick before it runs this file again, so we can count
+    # the ticks here, above the checkboxes themselves.
+    done = sum(st.session_state.get(key, False) for key in keys)
+
+    st.subheader(ui.escape_markdown(checklist_data["title"]), anchor=False)
+    finished = " All done!" if done == len(steps) else ""
+    st.progress(
+        done / len(steps), text=f"{done} of {len(steps)} steps done.{finished}"
+    )
+
+    for number, step in enumerate(steps):
+        with st.container(key=f"step_{round_number}_{number}"):
+            label = ui.escape_markdown(step["text"])
+            st.checkbox(f"**{number + 1}\\.** {label}", key=keys[number])
+            page_text = ui.find_page_text(lecture["pages"], step["page"])
+            st.html(ui.page_badge(step["page"], page_text))
+
+    st.download_button(
+        "Download as .txt",
+        data=checklist.checklist_to_text(checklist_data, lecture["name"]),
+        file_name="dentamate_checklist.txt",
+        mime="text/plain",
+    )
+
+
+def show_checklist_tab() -> None:
+    ui.tab_header(
+        "Procedure checklist",
+        "Turn a procedure from your lecture into steps you can review quickly "
+        "before the clinic.",
+    )
+    lecture = st.session_state.lecture
+    if lecture is None:
+        empty_state("checklist")
+        return
+
+    # Inside a form, pressing Enter works like clicking the button.
+    with st.form("checklist_form", border=False):
+        procedure = st.text_input(
+            "Procedure name (optional)",
+            placeholder="For example: placing the rubber dam",
+            max_chars=150,
+        )
+        st.caption("Leave it empty to get the steps from the whole lecture.")
+        submitted = st.form_submit_button("Generate checklist", type="primary")
+
+    if submitted:
+        st.session_state.checklist = None
+        try:
+            with ui.loading("Collecting the steps from your lecture..."):
+                st.session_state.checklist = checklist.generate_checklist(
+                    lecture["pages"], procedure
+                )
+            st.session_state.checklist_round += 1
+        except LLMError as error:
+            ui.message_card("We could not make the checklist", str(error), "error")
+
+    result = st.session_state.checklist
+    if result is None:
+        return
+    if result["found"]:
+        show_checklist(result, lecture)
+    else:
+        ui.message_card(
+            "Not found in your lecture",
+            "We did not find the steps of this procedure in your lecture. Check "
+            "the name, or leave it empty to use the whole lecture.",
+            "notfound",
+        )
+
+# ---------------------------------------------------------------------------
 # Tab 4: About
 # ---------------------------------------------------------------------------
 def show_about_tab() -> None:
@@ -377,11 +458,15 @@ def main() -> None:
         reset_lecture()
 
     show_sidebar()
-    ask_tab, quiz_tab, about_tab = st.tabs(["Ask", "Quiz", "About"])
+    ask_tab, quiz_tab, checklist_tab, about_tab = st.tabs(
+        ["Ask", "Quiz", "Checklist", "About"]
+    )
     with ask_tab:
         show_ask_tab()
     with quiz_tab:
         show_quiz_tab()
+    with checklist_tab:
+        show_checklist_tab()
     with about_tab:
         show_about_tab()
 

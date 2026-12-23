@@ -71,3 +71,31 @@ def test_full_quiz_with_all_answers_correct(app_with_lecture):
     click(app, "Try again")
     click(app, "Wrong A")
     assert "Not quite." in page_html(app)
+
+
+def test_checklist_ticks_update_the_progress(app_with_lecture):
+    app = app_with_lecture
+    click(app, "Generate checklist")
+    assert len(app.checkbox) == 4
+    app.checkbox[0].check().run()
+    assert not app.exception
+    assert app.session_state["checklist"]["steps"][0]["page"] == 3
+    # A new checklist must start with nothing ticked.
+    click(app, "Generate checklist")
+    assert not any(box.value for box in app.checkbox)
+
+
+def test_errors_are_friendly(app_with_lecture, monkeypatch):
+    from src import llm
+
+    def fail(*args):
+        raise llm.LLMError("Gemini is busy right now.")
+
+    monkeypatch.setattr(llm, "generate_raw_json", fail)
+    click(app_with_lecture, "Generate quiz")
+    assert "Gemini is busy right now." in page_html(app_with_lecture)
+
+
+def test_switch_lecture_goes_back_to_the_start(app_with_lecture):
+    click(app_with_lecture, "Switch lecture")
+    assert EMPTY_MESSAGE in page_html(app_with_lecture)
