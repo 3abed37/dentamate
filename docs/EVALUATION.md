@@ -13,8 +13,8 @@
 - Lecture: `sample_lecture.pdf`, 4 pages, made for testing (not real course content)
 - Questions: 8 normal (2 of them in Arabic) and 2 traps
 - Date and models: 24 December 2026, `gemini-3.5-flash-lite` and `gemini-embedding-2`
-- Claude ran the script and compared the answers with the lecture. No person has
-  checked them yet
+- Claude ran the script. Khaled compared the answers with the lecture, and Claude
+  compared them too
 
 ## 2. Criteria
 
@@ -32,7 +32,7 @@ not prove that the answer is right.
 
 | Measure | Result |
 |---------|--------|
-| Fully correct answers | 9 of 10 (one had a wrong Arabic word) |
+| Correct answers | 9 of 10 (checked by Khaled) |
 | Correct page citations | 10 of 10 (automatic) |
 | Explanations with a detail that is not in the lecture | 2 of 10 ("metal" clamp) |
 | Trap questions refused | 2 of 2 |

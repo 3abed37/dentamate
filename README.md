@@ -69,9 +69,10 @@ More details: [evaluation](docs/EVALUATION.md) and [AI usage log](docs/AI_USAGE_
 ## Test results (24 December 2026)
 
 - 10 questions on the 4-page sample lecture: an expected page was shown for all 8
-  normal questions, and both trap questions were refused. Claude compared the
-  answers with the lecture: 9 of 10 were fully correct, and one had a wrong Arabic
-  word. No person has checked them yet.
+  normal questions, and both trap questions were refused. Khaled
+  compared the answers with the lecture: 9 of 10 were correct. Claude compared them
+  too and got the same result.
+- Youssef tested the site on a real phone and found no problems.
 - One test with a strange input failed: a question about "step -5" was answered
   with step 5. This is still open.
 - All 65 automatic tests passed. They use a fake AI, so they check our code and not
