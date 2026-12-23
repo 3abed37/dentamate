@@ -66,6 +66,34 @@ def page_badge(page: int, source_text: str) -> str:
     )
 
 
+def find_page_text(pages: list[dict], page_number: int) -> str:
+    """Return the text of one lecture page."""
+    for page in pages:
+        if page["page"] == page_number:
+            return page["text"]
+    return ""
+
+
+def escape_markdown(text: str) -> str:
+    """Show the text exactly as written in buttons and checkboxes.
+
+    Streamlit reads their labels as Markdown, so "*" or "$" would disappear. A
+    backslash before a symbol means "this is a normal character".
+    """
+    return re.sub(r"([\\`*_{}\[\]()#+\-.!|~$:<>])", r"\\\1", text)
+
+
+def confetti() -> str:
+    """A few falling pieces of paper. The movement is in static/style.css."""
+    colors = ["#2A9D8F", "#F4A261", "#9ED8CF", "#F7C9A3"]
+    pieces = "".join(
+        f'<i style="left:{number * 4 + 1}%;background:{colors[number % 4]};'
+        f'animation-delay:{number * 7 % 10 / 10}s"></i>'
+        for number in range(25)
+    )
+    return f'<div class="dm-confetti" aria-hidden="true">{pieces}</div>'
+
+
 def tab_header(title: str, helper: str) -> None:
     """The headline and the helper sentence at the top of every tab."""
     st.html(

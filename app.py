@@ -11,7 +11,7 @@ import html
 import streamlit as st
 
 import config
-from src import indexer, pdf_loader, qa, ui
+from src import indexer, pdf_loader, qa, quiz, ui
 from src.llm import LLMError
 
 EXAMPLE_QUESTIONS = [
@@ -28,6 +28,7 @@ def reset_lecture() -> None:
     """Forget the current lecture and everything made from it."""
     st.session_state.lecture = None        # Details of the open lecture
     st.session_state.chat = []             # Questions and answers, newest first
+    st.session_state.quiz = None           # The running quiz
     st.session_state.upload_error = ""
     # A file uploader keeps its file until its key changes. Counting up gives
     # all uploaders a new key, which empties them.
@@ -191,6 +192,145 @@ def show_ask_tab() -> None:
 
 
 # ---------------------------------------------------------------------------
+# Tab 2: Quiz
+# ---------------------------------------------------------------------------
+def start_quiz(questions: list[dict]) -> None:
+    """Begin at the first question with no answers."""
+    st.session_state.quiz = {
+        "questions": questions,
+        "position": 0,                       # Which question is on the screen
+        "answers": [None] * len(questions),  # The option chosen for each one
+    }
+
+
+def show_quiz_setup(lecture: dict) -> None:
+    """Screen 1: choose the number of questions and generate them."""
+    count = st.slider(
+        "How many questions?", config.MIN_QUESTIONS, config.MAX_QUESTIONS, 5
+    )
+    st.caption("Each question comes from a page of your lecture.")
+    if st.button("Generate quiz", type="primary"):
+        try:
+            with ui.loading("Writing questions from your lecture..."):
+                questions = quiz.generate_quiz(lecture["pages"], count)
+        except LLMError as error:
+            ui.message_card("We could not make the quiz", str(error), "error")
+        else:
+            start_quiz(questions)
+            st.rerun()
+
+
+def show_quiz_question(state: dict) -> None:
+    """Screen 2: one question. After an answer, show the feedback."""
+    position = state["position"]
+    total = len(state["questions"])
+    question = state["questions"][position]
+    chosen = state["answers"][position]
+    answered = chosen is not None
+
+    st.progress(
+        (position + answered) / total, text=f"Question {position + 1} of {total}"
+    )
+    st.html(
+        f'<div class="dm-card dm-quiz-question">'
+        f"{ui.text_to_html(question['question'])}</div>"
+    )
+
+    if not answered:
+        with st.container(key=f"options_{position}"):
+            for number, option in enumerate(question["options"]):
+                if st.button(
+                    ui.escape_markdown(option),
+                    key=f"option_{position}_{number}",
+                    width="stretch",
+                ):
+                    state["answers"][position] = number
+                    st.rerun()
+        return
+
+    # The student answered: show the options again, now with colors. The words
+    # matter too, because some people cannot see the color difference.
+    rows = []
+    for number, option in enumerate(question["options"]):
+        css_class, note = "", ""
+        if number == question["correct_index"]:
+            css_class, note = "correct", "Correct answer"
+        elif number == chosen:
+            css_class, note = "wrong", "Your answer"
+        rows.append(
+            f'<div class="dm-option {css_class}" dir="auto"><b>{note}</b>'
+            f"{html.escape(option)}</div>"
+        )
+    is_correct = chosen == question["correct_index"]
+    verdict = "Correct, well done!" if is_correct else "Not quite."
+    page_text = ui.find_page_text(st.session_state.lecture["pages"], question["page"])
+    st.html(
+        f'{"".join(rows)}<div class="dm-card dm-info" role="status">'
+        f"<strong>{verdict}</strong>{ui.text_to_html(question['explanation'])}"
+        f'<div class="dm-sources">{ui.page_badge(question["page"], page_text)}</div>'
+        "</div>"
+    )
+    is_last = position == total - 1
+    if st.button("See my score" if is_last else "Next question", type="primary"):
+        state["position"] += 1
+        st.rerun()
+
+
+def show_quiz_score(state: dict) -> None:
+    """Screen 3: the final score."""
+    total = len(state["questions"])
+    score = sum(
+        answer == question["correct_index"]
+        for answer, question in zip(state["answers"], state["questions"])
+    )
+    good = score / total >= config.GOOD_SCORE
+    message = (
+        "Great work. You know this lecture well."
+        if good
+        else "Good practice. Read the pages you missed, then try again."
+    )
+    st.html(
+        f'{ui.confetti() if good else ""}<div class="dm-card dm-score">'
+        f"<small>Your score</small><strong>{score} / {total}</strong>"
+        f"<p>{message}</p></div>"
+    )
+    missed_pages = sorted(
+        {
+            question["page"]
+            for answer, question in zip(state["answers"], state["questions"])
+            if answer != question["correct_index"]
+        }
+    )
+    if missed_pages:
+        ui.message_card(
+            "Pages to review", ", ".join(str(page) for page in missed_pages), "info"
+        )
+    with st.container(horizontal=True):
+        if st.button("Try again", type="primary"):
+            start_quiz(state["questions"])
+            st.rerun()
+        if st.button("New quiz"):
+            st.session_state.quiz = None
+            st.rerun()
+
+
+def show_quiz_tab() -> None:
+    ui.tab_header(
+        "Test yourself",
+        "Pick how many questions, then answer them one at a time.",
+    )
+    lecture = st.session_state.lecture
+    state = st.session_state.quiz
+    if lecture is None:
+        empty_state("quiz")
+    elif state is None:
+        show_quiz_setup(lecture)
+    elif state["position"] < len(state["questions"]):
+        show_quiz_question(state)
+    else:
+        show_quiz_score(state)
+
+# ---------------------------------------------------------------------------
 # Tab 4: About
 # ---------------------------------------------------------------------------
 def show_about_tab() -> None:
@@ -237,9 +377,11 @@ def main() -> None:
         reset_lecture()
 
     show_sidebar()
-    ask_tab, about_tab = st.tabs(["Ask", "About"])
+    ask_tab, quiz_tab, about_tab = st.tabs(["Ask", "Quiz", "About"])
     with ask_tab:
         show_ask_tab()
+    with quiz_tab:
+        show_quiz_tab()
     with about_tab:
         show_about_tab()
 
