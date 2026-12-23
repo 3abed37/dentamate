@@ -1,0 +1,11 @@
+# Secrets: never commit the real API key
+.env
+
+# Generated data
+chroma_db/
+uploads/
+
+# Python
+__pycache__/
+.pytest_cache/
+.venv/
