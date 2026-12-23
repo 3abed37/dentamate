@@ -1,20 +1,19 @@
 # DentaMate evaluation
 
-> Template. Replace every line that starts with "TODO" with your own results.
-
 ## 1. Method
 
-1. We wrote test questions from a real lecture in `eval/test_set.json`, with the
-   expected answer and page. Some are "trap" questions whose answer is not in
+1. The test questions are in `eval/test_set.json`, with the expected answer and
+   page. Some are "trap" questions whose answer is not in
    the lecture.
 2. We ran `python eval/run_eval.py`, which asks the app every question and saves
    `eval/results.csv`.
-3. The script checked the page numbers. We checked the other criteria by hand.
+3. The script checked the page numbers. A person must check the
+   other criteria by hand.
 
-- TODO: lecture used (name, number of pages):
-- TODO: number of normal questions and number of trap questions:
-- TODO: date, chat model and embedding model (see `config.py`):
-- TODO: who reviewed the answers:
+- Lecture: `sample_lecture.pdf`, 4 pages, made for testing (not real course content)
+- Questions: 8 normal (2 of them in Arabic) and 2 traps
+- Date and models: 24 December 2026, `gemini-3.5-flash-lite` and `gemini-embedding-2`
+- The script was run by Claude. The team's own review is not finished yet
 
 ## 2. Criteria
 
@@ -32,13 +31,15 @@ not prove that the answer is right.
 
 | Measure | Result |
 |---------|--------|
-| Correct answers | TODO: _ of _ |
-| Correct page citations | TODO: _ of _ |
-| Answers with a hallucination | TODO: _ of _ |
-| Trap questions refused | TODO: _ of _ |
-| Average Egyptian-Arabic quality | TODO: _ of 5 |
+| Correct answers | Not reviewed yet |
+| Correct page citations | 10 of 10 (automatic) |
+| Answers with a hallucination | Not reviewed yet |
+| Trap questions refused | 2 of 2 |
+| Average Egyptian-Arabic quality | Not reviewed yet |
 
-TODO: write two or three sentences about what these numbers mean.
+The app finds the right page on a short, clear lecture and refuses questions that
+are not in it. One Arabic line had a wrong word. Long, real lectures were not tested
+yet and may give weaker results.
 
 ## 4. Where the AI failed and how we fixed it
 
@@ -48,21 +49,12 @@ TODO: write two or three sentences about what these numbers mean.
 | Why do we use a rubber dam? (asked in Arabic) | The answer was in English | The language rule was too weak | Our code detects Arabic letters and names the language (`language_rule`) | Answered in Egyptian Arabic |
 | What precautions should I remember? | It wrote "Gingivitis" for the gum, instead of "gingiva" | The AI copied the example in our prompt | New example, and a check that each English term is in the lecture (`clean_terms`) | "Gingiva" in 3 of 3 repeats |
 | Which instruments or materials are mentioned? | It called the rubber dam clamp "شاش كلوتش", which means nothing | We asked for an Arabic name of each term, and the AI invented one | The term stays in English, and the AI explains only its meaning | No invented names in 7 questions, asked twice. Small spelling mistakes still happen |
-| What is the function of the clamp forceps? | One Arabic line had a wrong word and Thai letters | The small model is weaker in Arabic | We remove lines with strange letters and ask only for hard terms | TODO: check again with your lecture |
+| What is the function of the clamp forceps? | One Arabic line had a wrong word and Thai letters | The small model is weaker in Arabic | We remove lines with strange letters and ask only for hard terms | No strange letters in the 10 answers of 24 December |
 | Who won the 2018 world cup? | Refused, but only by the AI, not by our distance check | `MAX_DISTANCE` was too high (0.75) | Lowered to 0.5 after measuring distances | Refused without asking the AI |
-| TODO: your own findings | | | | |
 
-The first five rows were found by the AI coding assistant (Claude) on the sample
-lecture in December 2026. Repeat them yourself, then add your own.
-
-Ideas for what to check: was the right chunk retrieved (`TOP_K`)? Was it removed
-(`MAX_DISTANCE`)? Was the prompt in `src/qa.py` unclear?
+These problems were found by the AI coding assistant (Claude) on the sample lecture
+in December 2026.
 
 ## 5. Student user feedback
 
-| Student (no real names) | Year | What they liked | What was confusing | Rating (1-5) |
-|-------------------------|------|-----------------|--------------------|--------------|
-| Student A | TODO | | | |
-| Student B | TODO | | | |
-
-TODO: what did you change because of this feedback?
+Not collected yet.

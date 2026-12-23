@@ -1,18 +1,78 @@
 # DentaMate
 
-A study website for dentistry students (CS100x project, MSA University).
-Upload a lecture PDF, then:
+**A study assistant for dental students. It answers from your own lecture and
+shows the page number.**
 
-- **Ask** questions. Answers come only from the lecture, with page numbers.
-- Turn on simple **Egyptian Arabic** explanations of the hard terms.
-- Test yourself with a multiple-choice **Quiz**.
-- Turn a procedure into a **Checklist**.
+**Open the app: https://dentamate.streamlit.app** (no login needed)
 
-The whole site works in **English and Egyptian Arabic**, in light and dark mode.
+If the app is asleep, press the wake-up button and wait a moment. To try it
+without a PDF, press "No PDF? Try the sample lecture".
 
-Live site: https://dentamate.streamlit.app
+![The first screen of DentaMate](docs/images/home.png)
+
+CS100x project, MSA University, December 2026.
+
+## The problem
+
+A dental student needs a study assistant that answers only from their own lecture
+and shows the page number, because general AI tools can invent answers that are
+hard to check.
+
+## What it does
+
+- **Ask:** answers questions in English or Arabic, only from the uploaded lecture,
+  with the page and the original text. If the lecture does not cover the question,
+  the app says so and does not guess.
+- **Hard terms:** explains them in simple Egyptian Arabic.
+- **Quiz:** makes 3 to 10 questions and shows which pages to review.
+- **Checklist:** turns a procedure into steps to tick and download.
+- **Language and theme:** the whole site works in English and Arabic, in light and
+  dark mode.
+
+| An answer with its page | A quiz question |
+|---|---|
+| ![Answer](docs/images/answer.png) | ![Quiz](docs/images/quiz.png) |
+| **A procedure checklist** | **Arabic site in dark mode** |
+| ![Checklist](docs/images/checklist.png) | ![Arabic site](docs/images/arabic_dark.png) |
 
 > Study aid only. Not a substitute for your instructor or clinical judgment.
+
+## Team
+
+| Member | Part |
+|--------|------|
+| Abdalla Hamada Abdelazim | Idea and working with the AI |
+| Youssef Mohamed Hamada | Testing the app and the user guide |
+| Khaled Osama Abdelfattah | Checking the AI answers and the report |
+
+## How we used AI
+
+- **Claude** (an AI coding assistant) wrote the code, the design, the automatic
+  tests and the first drafts of our documents, following our requests.
+- **Google Gemini** works inside the app. It writes the answers, the quiz and the
+  checklist.
+
+Some places where the AI failed:
+
+| What went wrong | What changed |
+|-----------------|--------------|
+| Gemini wrote "Gingivitis" (a disease) instead of "gingiva" (the gum) | The code checks that each explained term is in the lecture |
+| Gemini invented an Arabic name that means nothing | The term stays in English and only its meaning is in Arabic |
+| Gemini answered an Arabic question in English | The code detects the language and names it in the prompt |
+| One answer took 270 seconds | A faster model and a backup model |
+| The dark mode button stopped working after changing the language | The click code now listens to the whole page |
+
+More details: [evaluation](docs/EVALUATION.md) and [AI usage log](docs/AI_USAGE_LOG.md).
+
+## Test results (24 December 2026)
+
+- 10 questions on the 4-page sample lecture: an expected page was shown for all 8
+  normal questions, and both trap questions were refused. This checks the pages
+  only. Our own reading of the answers is not finished yet.
+- All 65 automatic tests passed. They use a fake AI, so they check our code and not
+  the quality of the AI.
+- The sample lecture was made for testing. Results on long, real lectures may be
+  weaker.
 
 ## Quick start (Windows)
 
