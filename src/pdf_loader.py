@@ -4,6 +4,8 @@ We keep the page number next to every page's text, because every answer in
 DentaMate must say which page it came from.
 """
 
+import re
+
 import pymupdf
 
 import config
@@ -11,6 +13,14 @@ import config
 
 class PDFError(Exception):
     """A PDF problem with a message that is safe to show to the student."""
+
+
+def clean_text(text: str) -> str:
+    """Remove the extra spaces and empty lines that PDFs often contain."""
+    text = re.sub(r"[ \t]+", " ", text)       # Many spaces -> one space
+    text = re.sub(r" ?\n ?", "\n", text)       # No spaces around line breaks
+    text = re.sub(r"\n{3,}", "\n\n", text)     # Many empty lines -> one
+    return text.strip()
 
 
 def load_pages(pdf_bytes: bytes) -> tuple[list[dict], int]:
@@ -48,7 +58,7 @@ def load_pages(pdf_bytes: bytes) -> tuple[list[dict], int]:
         # start=1 because people count pages from 1, not from 0.
         for page_number, page in enumerate(document, start=1):
             # sort=True returns the text in reading order (top to bottom).
-            text = page.get_text(sort=True).strip()
+            text = clean_text(page.get_text(sort=True))
             if text:
                 pages.append({"page": page_number, "text": text})
 

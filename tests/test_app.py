@@ -99,3 +99,11 @@ def test_errors_are_friendly(app_with_lecture, monkeypatch):
 def test_switch_lecture_goes_back_to_the_start(app_with_lecture):
     click(app_with_lecture, "Switch lecture")
     assert EMPTY_MESSAGE in page_html(app_with_lecture)
+
+
+def test_dark_mode_changes_only_the_theme_element(app):
+    """The number of elements must stay equal, or the open tab would reset."""
+    before = len(app.get("html"))
+    app.toggle(key="dark_mode").set_value(True).run()
+    assert "dm-dark\" hidden" in page_html(app)
+    assert len(app.get("html")) == before

@@ -30,4 +30,4 @@ def fake_ai(monkeypatch, tmp_path):
 def collection(fake_ai, sample_pdf) -> str:
     """The sample lecture, already stored in the temporary database."""
     pages, _ = pdf_loader.load_pages(sample_pdf)
-    return indexer.index_lecture(sample_pdf, pages)
+    return indexer.index_lecture(pages)

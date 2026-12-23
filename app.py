@@ -46,7 +46,7 @@ def open_lecture(uploaded_file) -> None:
     try:
         with ui.loading("Reading your lecture..."):
             pages, page_count = pdf_loader.load_pages(pdf_bytes)
-            collection = indexer.index_lecture(pdf_bytes, pages)
+            collection = indexer.index_lecture(pages)
     except (pdf_loader.PDFError, LLMError) as error:
         reset_lecture()
         st.session_state.upload_error = str(error)
@@ -90,6 +90,17 @@ def empty_state(place: str) -> None:
 # ---------------------------------------------------------------------------
 # Sidebar
 # ---------------------------------------------------------------------------
+def load_theme() -> None:
+    """Add our CSS file, and switch its colors when dark mode is on."""
+    css = (config.PROJECT_DIR / "static" / "style.css").read_text(encoding="utf-8")
+    st.html(f"<style>{css}</style>")
+    # style.css changes all colors when it finds the hidden "dm-dark" element.
+    # We always add an element (dark or light). If it came and went, everything
+    # below it would move and Streamlit would jump back to the first tab.
+    theme = "dm-dark" if st.session_state.get("dark_mode") else "dm-light"
+    st.html(f'<div class="{theme}" hidden></div>')
+
+
 def show_sidebar() -> None:
     with st.sidebar:
         st.html(
@@ -114,6 +125,7 @@ def show_sidebar() -> None:
             if st.button("Switch lecture", width="stretch"):
                 reset_lecture()
                 st.rerun()
+        st.toggle("Dark mode", key="dark_mode")
         st.html(f'<p class="dm-disclaimer">{config.DISCLAIMER}</p>')
 
 
@@ -457,6 +469,7 @@ def main() -> None:
     if "lecture" not in st.session_state:
         reset_lecture()
 
+    load_theme()
     show_sidebar()
     ask_tab, quiz_tab, checklist_tab, about_tab = st.tabs(
         ["Ask", "Quiz", "Checklist", "About"]

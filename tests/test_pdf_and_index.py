@@ -63,4 +63,10 @@ def test_same_lecture_is_not_embedded_twice(collection, sample_pdf, monkeypatch)
 
     monkeypatch.setattr(llm, "embed_documents", fail)
     pages, _ = pdf_loader.load_pages(sample_pdf)
-    assert indexer.index_lecture(sample_pdf, pages) == collection
+    assert indexer.index_lecture(pages) == collection
+
+
+def test_new_chunk_settings_use_a_new_collection(collection, sample_pdf, monkeypatch):
+    monkeypatch.setattr(config, "CHUNK_SIZE", 600)
+    pages, _ = pdf_loader.load_pages(sample_pdf)
+    assert indexer.index_lecture(pages) != collection

@@ -5,6 +5,7 @@ Every lecture gets its own collection, so lectures never mix.
 """
 
 import hashlib
+import json
 from functools import lru_cache
 
 import chromadb
@@ -59,22 +60,23 @@ def make_chunks(pages: list[dict]) -> list[dict]:
     ]
 
 
-def collection_name(pdf_bytes: bytes) -> str:
-    """Build a unique name from the file content and the embedding settings.
+def collection_name(chunks: list[dict]) -> str:
+    """Build a unique name from the chunks and the embedding settings.
 
-    The same PDF always gets the same name, so we can skip work already done.
-    Changing the embedding model gives a new name, because vectors from
-    different models cannot be compared.
+    The same lecture always gets the same name, so we can skip work already
+    done. Changing the chunk size or the embedding model gives a new name, so
+    we never search in old data by mistake.
     """
-    settings = f"{config.EMBEDDING_MODEL}-{config.EMBEDDING_SIZE}".encode()
-    return "lecture_" + hashlib.sha256(pdf_bytes + settings).hexdigest()[:24]
+    content = json.dumps([chunks, config.EMBEDDING_MODEL, config.EMBEDDING_SIZE])
+    # A hash is a short "fingerprint" of the content.
+    return "lecture_" + hashlib.sha256(content.encode()).hexdigest()[:24]
 
 
-def index_lecture(pdf_bytes: bytes, pages: list[dict]) -> str:
+def index_lecture(pages: list[dict]) -> str:
     """Store the lecture in ChromaDB and return its collection name."""
     database = _get_database()
-    name = collection_name(pdf_bytes)
     chunks = make_chunks(pages)
+    name = collection_name(chunks)
 
     # If this lecture is already fully stored, there is nothing to do.
     try:
