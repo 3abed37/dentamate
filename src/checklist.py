@@ -55,7 +55,12 @@ def generate_checklist(pages: list[dict], procedure: str = "") -> dict:
     if procedure.strip():
         task = f"Extract the steps of this procedure: {procedure.strip()}"
     else:
-        task = "Extract the steps of every procedure in the lecture, in order."
+        task = (
+            "The lecture may contain more than one procedure (for example "
+            "placing AND removing something). Read every page, and put the "
+            "steps of ALL procedures in one list, in lecture order. The title "
+            "must describe all of them."
+        )
 
     valid_pages = {page["page"] for page in pages}
     return llm.generate_validated(
