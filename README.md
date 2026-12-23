@@ -10,7 +10,12 @@ Upload a lecture PDF, then:
 
 > Study aid only. Not a substitute for your instructor or clinical judgment.
 
-## Setup (Windows PowerShell)
+## Quick start (Windows)
+
+Install Python 3.11 or newer, then double-click `start.bat`. The first time, it
+installs everything and opens `.env`. Paste your Gemini key there and save.
+
+## Manual setup (Windows PowerShell)
 
 You need Python 3.11 or newer from [python.org](https://www.python.org/downloads/).
 Run these commands inside the project folder.

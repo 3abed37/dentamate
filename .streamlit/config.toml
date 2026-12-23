@@ -14,6 +14,7 @@ showErrorDetails = "none"    # Never show stack traces to students
 [server]
 address = "localhost"        # Only this computer can open the app
 maxUploadSize = 50           # Megabytes
+showEmailPrompt = false      # Do not ask for an email in the terminal
 
 [browser]
 gatherUsageStats = false
