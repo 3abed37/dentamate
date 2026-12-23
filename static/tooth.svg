@@ -1,0 +1,24 @@
+<!-- The DentaMate character. SVG is a picture written as text: each line is one shape. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 136 130" width="272" height="260">
+  <style>
+    .eye, .arm, .star { transform-box: fill-box; transform-origin: center; }
+    .eye { animation: blink 4.2s infinite; }
+    .arm { transform-origin: 10% 90%; animation: wave 1.5s ease-in-out infinite; }
+    .star { animation: twinkle 2.2s ease-in-out infinite; }
+    .late { animation-delay: -1.1s; }
+    @keyframes blink { 0%, 92%, 100% { transform: none; } 96% { transform: scaleY(0.08); } }
+    @keyframes wave { 50% { transform: rotate(-26deg); } }
+    @keyframes twinkle { 50% { transform: scale(0.35) rotate(60deg); opacity: 0.4; } }
+    @media (prefers-reduced-motion: reduce) { .eye, .arm, .star { animation: none; } }
+  </style>
+  <path class="arm" d="M101 62C112 58 118 50 119 40" fill="none" stroke="#17283A" stroke-width="5" stroke-linecap="round"/>
+  <path d="M60 22C48 12 22 12 17 38C13 60 25 68 28 88C31 108 33 120 41 120C51 120 48 90 60 90C72 90 69 120 79 120C87 120 89 108 92 88C95 68 107 60 103 38C98 12 72 12 60 22Z" fill="#FFFFFF" stroke="#17283A" stroke-width="4"/>
+  <path d="M27 40C29 29 37 25 44 26" fill="none" stroke="#9FE7F2" stroke-width="6" stroke-linecap="round"/>
+  <ellipse class="eye" cx="46" cy="52" rx="5" ry="7" fill="#17283A"/>
+  <ellipse class="eye" cx="74" cy="52" rx="5" ry="7" fill="#17283A"/>
+  <circle cx="35" cy="65" r="6" fill="#FF9CB8"/>
+  <circle cx="85" cy="65" r="6" fill="#FF9CB8"/>
+  <path d="M50 65C54 75 66 75 70 65Z" fill="#E8486B" stroke="#17283A" stroke-width="3" stroke-linejoin="round"/>
+  <path class="star" d="M10 9L12.5 15.5L19 18L12.5 20.5L10 27L7.5 20.5L1 18L7.5 15.5Z" fill="#FFD23F"/>
+  <path class="star late" d="M112 87L115 95L123 98L115 101L112 109L109 101L101 98L109 95Z" fill="#FFD23F"/>
+</svg>

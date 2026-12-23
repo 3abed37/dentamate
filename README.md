@@ -34,11 +34,24 @@ open `.env`, and write it after `GEMINI_API_KEY=`. Never share or commit this fi
 ## Run the app
 
 ```powershell
-.\.venv\Scripts\python -m streamlit run app.py
+.\.venv\Scripts\python -m streamlit run app.py --server.address localhost
 ```
 
 Open http://localhost:8501 and upload a PDF. To try the app without a lecture,
-use `sample_data/sample_lecture.pdf`. It is **sample data, not course content**.
+click "No PDF? Try the sample lecture". It is **sample data, not course content**.
+
+## Put it online (Streamlit Community Cloud, free)
+
+1. Put this project in a GitHub repository. `.env` must never be there.
+2. Open [share.streamlit.io](https://share.streamlit.io), sign in with GitHub,
+   and create an app from the repository. The main file is `app.py`.
+3. In "Advanced settings", write the key in "Secrets", in this form:
+   `GEMINI_API_KEY = "your key"`
+4. Deploy. The first start takes a few minutes.
+
+All visitors share this one key. `src/limits.py` limits how much each visitor
+and the whole site can use it in one hour. Change the numbers in `config.py`.
+An app that nobody visits for 12 hours goes to sleep. Open it before a demo.
 
 ## Run the tests
 
@@ -77,12 +90,14 @@ number, and our code checks only that the page exists.
 | `app.py` | The website: sidebar and 4 tabs |
 | `config.py` | All settings and model names |
 | `static/style.css` | Colors, dark mode, animations |
+| `static/tooth.svg` | The tooth character |
 | `src/pdf_loader.py` | Reads the PDF page by page |
 | `src/indexer.py` | Cuts, embeds, stores and searches the text |
 | `src/qa.py` | Strict answers with page numbers |
 | `src/quiz.py` | Makes and checks the MCQs |
 | `src/checklist.py` | Extracts and checks the procedure steps |
 | `src/llm.py` | All Gemini calls, retries and error messages |
+| `src/limits.py` | Limits how much visitors can use the shared key |
 | `src/ui.py` | HTML helpers, including right-to-left Arabic |
 | `scripts/make_sample_pdf.py` | Creates the sample lecture |
 

@@ -61,9 +61,15 @@ MAX_LECTURE_CHARS = 300_000
 # Storage and quiz settings
 # ---------------------------------------------------------------------------
 CHROMA_DIR = PROJECT_DIR / "chroma_db"
+SAMPLE_PDF = PROJECT_DIR / "sample_data" / "sample_lecture.pdf"
 MIN_QUESTIONS = 3
 MAX_QUESTIONS = 10
 GOOD_SCORE = 0.7         # 70% or more shows the small celebration.
+
+# AI requests allowed in one hour (see src/limits.py). An upload, a question, a
+# quiz and a checklist each count as one.
+VISITOR_LIMIT = 40
+SITE_LIMIT = 200
 
 DISCLAIMER = (
     "Study aid only. Not a substitute for your instructor or clinical judgment."
@@ -71,7 +77,11 @@ DISCLAIMER = (
 
 
 def get_api_key() -> str:
-    """Return the Gemini key from the environment or .env ("" if missing)."""
+    """Return the Gemini key from the environment or .env ("" if missing).
+
+    Streamlit Community Cloud puts the "Secrets" of the app in the
+    environment, so the same code works on the public website.
+    """
     # Reading .env again lets a student add the key without restarting the app.
     load_dotenv(PROJECT_DIR / ".env")
     return os.getenv("GEMINI_API_KEY", "").strip()

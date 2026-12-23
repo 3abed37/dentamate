@@ -1,10 +1,10 @@
 # Base (light) theme. The dark mode and the details are in static/style.css.
 [theme]
 base = "light"
-primaryColor = "#2A9D8F"
-backgroundColor = "#F7F9FA"
-secondaryBackgroundColor = "#E6F4F1"
-textColor = "#1F2A37"
+primaryColor = "#12A89B"
+backgroundColor = "#F3FBFC"
+secondaryBackgroundColor = "#D9F6F1"
+textColor = "#17283A"
 baseRadius = "14px"
 
 [client]
@@ -12,7 +12,6 @@ toolbarMode = "minimal"      # Hide the developer menu
 showErrorDetails = "none"    # Never show stack traces to students
 
 [server]
-address = "localhost"        # Only this computer can open the app
 maxUploadSize = 50           # Megabytes
 showEmailPrompt = false      # Do not ask for an email in the terminal
 

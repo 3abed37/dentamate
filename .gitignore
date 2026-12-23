@@ -1,5 +1,6 @@
 # Secrets: never commit the real API key
 .env
+.streamlit/secrets.toml
 
 # Generated data
 chroma_db/

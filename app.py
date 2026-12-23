@@ -11,7 +11,7 @@ import html
 import streamlit as st
 
 import config
-from src import checklist, indexer, pdf_loader, qa, quiz, ui
+from src import checklist, indexer, limits, pdf_loader, qa, quiz, ui
 from src.llm import LLMError
 
 EXAMPLE_QUESTIONS = [
@@ -40,10 +40,10 @@ def reset_lecture() -> None:
 # ---------------------------------------------------------------------------
 # Uploading a lecture
 # ---------------------------------------------------------------------------
-def open_lecture(uploaded_file) -> None:
-    """Read and index an uploaded PDF, then remember it."""
-    pdf_bytes = uploaded_file.getvalue()
+def open_lecture(name: str, pdf_bytes: bytes) -> None:
+    """Read and index a PDF, then remember it."""
     try:
+        limits.count_request(st.session_state.my_requests)
         with ui.loading("Reading your lecture..."):
             pages, page_count = pdf_loader.load_pages(pdf_bytes)
             collection = indexer.index_lecture(pages)
@@ -53,7 +53,7 @@ def open_lecture(uploaded_file) -> None:
     else:
         reset_lecture()
         st.session_state.lecture = {
-            "name": uploaded_file.name,
+            "name": name,
             "page_count": page_count,
             "pages": pages,
             "collection": collection,
@@ -70,21 +70,24 @@ def upload_box(place: str) -> None:
         help=f"Text PDFs only (not scans), up to {config.MAX_PAGES} pages.",
     )
     if uploaded_file is not None:
-        open_lecture(uploaded_file)
+        open_lecture(uploaded_file.name, uploaded_file.getvalue())
 
 
 def empty_state(place: str) -> None:
     """The friendly screen that every tab shows before a lecture is uploaded."""
     st.html(
-        '<div class="dm-empty"><div class="dm-empty-icon">&#128214;</div>'
-        "<h3>Upload a lecture PDF to get started</h3>"
-        "<p>Your answers, quiz and checklist will all come from it.</p></div>"
+        '<div class="dm-empty"><h3>Upload a lecture PDF to get started</h3>'
+        "<p>Your answers, quiz and checklist will all come from it.</p>"
+        '<div class="dm-arrow" aria-hidden="true"></div></div>'
     )
     if st.session_state.upload_error:
         ui.message_card(
             "We could not open this lecture", st.session_state.upload_error, "error"
         )
     upload_box(place)
+    # Visitors who have no PDF with them can still see how the app works.
+    if st.button("No PDF? Try the sample lecture", key=f"sample_{place}"):
+        open_lecture(config.SAMPLE_PDF.name, config.SAMPLE_PDF.read_bytes())
 
 
 # ---------------------------------------------------------------------------
@@ -99,12 +102,24 @@ def load_theme() -> None:
     # below it would move and Streamlit would jump back to the first tab.
     theme = "dm-dark" if st.session_state.get("dark_mode") else "dm-light"
     st.html(f'<div class="{theme}" hidden></div>')
+    st.html(ui.moving_background())
+
+
+def show_banner() -> None:
+    """The banner above the tabs. It shrinks when a lecture is open."""
+    lecture = st.session_state.lecture
+    if lecture is None:
+        title = "Your lecture, ready to answer you"
+        text = "Upload a PDF, ask in English or Arabic, then test yourself."
+        st.html(ui.banner(title, text, small=False))
+    else:
+        st.html(ui.banner("Let's study!", lecture["name"], small=True))
 
 
 def show_sidebar() -> None:
     with st.sidebar:
         st.html(
-            '<div class="dm-logo"><span>D</span><div><strong>DentaMate</strong>'
+            f'<div class="dm-logo">{ui.TOOTH}<div><strong>DentaMate</strong>'
             "<small>Your lecture study partner</small></div></div>"
         )
         lecture = st.session_state.lecture
@@ -189,6 +204,7 @@ def show_ask_tab() -> None:
 
     if question and question.strip():
         try:
+            limits.count_request(st.session_state.my_requests)
             with ui.loading("Looking through your lecture..."):
                 result = qa.answer_question(
                     lecture["collection"], question.strip(), explain_arabic
@@ -225,6 +241,7 @@ def show_quiz_setup(lecture: dict) -> None:
     st.caption("Each question comes from a page of your lecture.")
     if st.button("Generate quiz", type="primary"):
         try:
+            limits.count_request(st.session_state.my_requests)
             with ui.loading("Writing questions from your lecture..."):
                 questions = quiz.generate_quiz(lecture["pages"], count)
         except LLMError as error:
@@ -279,7 +296,8 @@ def show_quiz_question(state: dict) -> None:
     verdict = "Correct, well done!" if is_correct else "Not quite."
     page_text = ui.find_page_text(st.session_state.lecture["pages"], question["page"])
     st.html(
-        f'{"".join(rows)}<div class="dm-card dm-info" role="status">'
+        f'{ui.burst() if is_correct else ""}{"".join(rows)}'
+        '<div class="dm-card dm-info" role="status">'
         f"<strong>{verdict}</strong>{ui.text_to_html(question['explanation'])}"
         f'<div class="dm-sources">{ui.page_badge(question["page"], page_text)}</div>'
         "</div>"
@@ -305,7 +323,8 @@ def show_quiz_score(state: dict) -> None:
     )
     st.html(
         f'{ui.confetti() if good else ""}<div class="dm-card dm-score">'
-        f"<small>Your score</small><strong>{score} / {total}</strong>"
+        f'<div class="dm-ring" style="--score:{score / total * 100:.0f}">'
+        f"<small>Your score</small><strong>{score} / {total}</strong></div>"
         f"<p>{message}</p></div>"
     )
     missed_pages = sorted(
@@ -362,6 +381,8 @@ def show_checklist(checklist_data: dict, lecture: dict) -> None:
     st.progress(
         done / len(steps), text=f"{done} of {len(steps)} steps done.{finished}"
     )
+    # Always draw this element (sometimes empty), so the steps never move.
+    st.html(ui.confetti() if finished else "<div hidden></div>")
 
     for number, step in enumerate(steps):
         with st.container(key=f"step_{round_number}_{number}"):
@@ -402,6 +423,7 @@ def show_checklist_tab() -> None:
     if submitted:
         st.session_state.checklist = None
         try:
+            limits.count_request(st.session_state.my_requests)
             with ui.loading("Collecting the steps from your lecture..."):
                 st.session_state.checklist = checklist.generate_checklist(
                     lecture["pages"], procedure
@@ -435,7 +457,7 @@ def show_about_tab() -> None:
         empty_state("about")
     st.html(
         f"""
-        <div class="dm-card"><h3>What it does</h3>
+        <div class="dm-grid"><div class="dm-card"><h3>What it does</h3>
         <p>DentaMate helps dentistry students study one lecture at a time. It
         answers questions, explains hard terms in simple Egyptian Arabic, makes
         quizzes and turns procedures into checklists.</p></div>
@@ -448,15 +470,16 @@ def show_about_tab() -> None:
 
         <div class="dm-card"><h3>Your lecture and privacy</h3>
         <p>The text of your lecture is sent to Google Gemini to create the
-        answers, and a searchable copy is kept on the computer that runs
-        DentaMate. Do not upload patient information.</p></div>
+        answers, and a searchable copy is kept on the server that runs
+        DentaMate. With a free Gemini key, Google may use this text to improve
+        its products. Do not upload patient information or private files.</p></div>
 
         <div class="dm-card dm-notfound"><h3>Please remember</h3>
         <p>{config.DISCLAIMER}</p></div>
 
         <div class="dm-card"><h3>Credits</h3>
         <p>CS100x project, MSA University.</p>
-        <p>Team: Student Name 1, Student Name 2, Student Name 3</p></div>
+        <p>Team: Student Name 1, Student Name 2, Student Name 3</p></div></div>
         """
     )
 
@@ -468,11 +491,18 @@ def main() -> None:
     st.set_page_config(page_title="DentaMate", page_icon="🦷", layout="centered")
     if "lecture" not in st.session_state:
         reset_lecture()
+        st.session_state.my_requests = []  # When this visitor used the AI
 
     load_theme()
     show_sidebar()
+    show_banner()
     ask_tab, quiz_tab, checklist_tab, about_tab = st.tabs(
-        ["Ask", "Quiz", "Checklist", "About"]
+        [
+            ":material/forum: Ask",
+            ":material/quiz: Quiz",
+            ":material/checklist: Checklist",
+            ":material/info: About",
+        ]
     )
     with ask_tab:
         show_ask_tab()

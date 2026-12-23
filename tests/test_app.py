@@ -96,6 +96,17 @@ def test_errors_are_friendly(app_with_lecture, monkeypatch):
     assert "Gemini is busy right now." in page_html(app_with_lecture)
 
 
+def test_sample_lecture_button_opens_a_lecture(app):
+    click(app, "No PDF? Try the sample lecture")
+    assert app.session_state["lecture"]["page_count"] == 4
+
+
+def test_visitor_limit_is_friendly(app_with_lecture, monkeypatch):
+    monkeypatch.setattr("config.VISITOR_LIMIT", 0)
+    click(app_with_lecture, "Generate quiz")
+    assert "Take a short break" in page_html(app_with_lecture)
+
+
 def test_switch_lecture_goes_back_to_the_start(app_with_lecture):
     click(app_with_lecture, "Switch lecture")
     assert EMPTY_MESSAGE in page_html(app_with_lecture)

@@ -84,19 +84,20 @@ def index_lecture(pages: list[dict]) -> str:
             chunks
         ):
             return name
-        database.delete_collection(name)  # Incomplete: build it again.
     except NotFoundError:
         pass  # First time we see this lecture.
 
     # Embed first. If Gemini fails here, no half-finished collection is left.
     vectors = llm.embed_documents([chunk["text"] for chunk in chunks])
 
-    collection = database.create_collection(
+    # "get_or_create" and "upsert" (add or replace) are safe even when two
+    # visitors upload the same lecture at the same moment.
+    collection = database.get_or_create_collection(
         name,
         embedding_function=None,  # We create the embeddings ourselves.
         metadata={"hnsw:space": "cosine"},  # Compare vectors by cosine distance.
     )
-    collection.add(
+    collection.upsert(
         ids=[str(number) for number in range(len(chunks))],
         embeddings=vectors,
         documents=[chunk["text"] for chunk in chunks],

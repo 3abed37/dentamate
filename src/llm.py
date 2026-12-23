@@ -38,7 +38,7 @@ def _get_client() -> genai.Client:
     if not api_key:
         raise LLMError(
             "The Gemini API key is missing. Copy .env.example to .env, put your "
-            "key in it, then try again."
+            "key in it, then try again. (Online: add it to the app's Secrets.)"
         )
     return _create_client(api_key)
 

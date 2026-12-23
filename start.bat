@@ -17,5 +17,5 @@ if errorlevel 1 (
 )
 
 echo Starting DentaMate. Close this window to stop it.
-.venv\Scripts\python.exe -m streamlit run app.py
+.venv\Scripts\python.exe -m streamlit run app.py --server.address localhost
 pause
