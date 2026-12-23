@@ -10,3 +10,7 @@ uploads/
 __pycache__/
 .pytest_cache/
 .venv/
+
+# Files for Moodle: they have student IDs, so they stay off GitHub
+submission/
+eval/results.csv

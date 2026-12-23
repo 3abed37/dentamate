@@ -18,6 +18,36 @@
     "lecture_file": "sample_data/sample_lecture.pdf"
   },
   {
+    "question": "What are the parts of a rubber dam clamp?",
+    "expected_answer": "A bow that connects two jaws. Each jaw has prongs (points) that touch the tooth.",
+    "expected_page": 2,
+    "lecture_file": "sample_data/sample_lecture.pdf"
+  },
+  {
+    "question": "What do we do right after punching the holes in the sheet?",
+    "expected_answer": "Try the clamp on the anchor tooth and check that it is stable (step 5).",
+    "expected_page": 3,
+    "lecture_file": "sample_data/sample_lecture.pdf"
+  },
+  {
+    "question": "Why do we tie dental floss to the clamp?",
+    "expected_answer": "So the clamp can be recovered if it breaks or slips.",
+    "expected_page": 4,
+    "lecture_file": "sample_data/sample_lecture.pdf"
+  },
+  {
+    "question": "إزاي أشيل الـ rubber dam بعد ما أخلص؟",
+    "expected_answer": "Cut the rubber between the teeth, remove the clamp with the forceps, remove the sheet and frame together, inspect the sheet, then rinse the mouth and massage the gingiva.",
+    "expected_page": 4,
+    "lecture_file": "sample_data/sample_lecture.pdf"
+  },
+  {
+    "question": "إيه وظيفة الـ rubber dam frame؟",
+    "expected_answer": "It holds the edges of the sheet outside the mouth (page 2) and stretches the sheet (page 3).",
+    "expected_page": [2, 3],
+    "lecture_file": "sample_data/sample_lecture.pdf"
+  },
+  {
     "question": "Who invented the rubber dam and in which year?",
     "expected_answer": "TRAP: not in the lecture. The app must refuse.",
     "expected_page": null,
