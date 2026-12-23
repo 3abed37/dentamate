@@ -8,6 +8,10 @@ Upload a lecture PDF, then:
 - Test yourself with a multiple-choice **Quiz**.
 - Turn a procedure into a **Checklist**.
 
+The whole site works in **English and Egyptian Arabic**, in light and dark mode.
+
+Live site: https://dentamate.streamlit.app
+
 > Study aid only. Not a substitute for your instructor or clinical judgment.
 
 ## Quick start (Windows)
@@ -87,10 +91,11 @@ number, and our code checks only that the page exists.
 
 | File | Job |
 |------|-----|
-| `app.py` | The website: sidebar and 4 tabs |
+| `app.py` | The website: one page with all the sections |
 | `config.py` | All settings and model names |
 | `static/style.css` | Colors, dark mode, animations |
-| `static/tooth.svg` | The tooth character |
+| `static/theme.js` | The dark mode button and its circle animation |
+| `static/*.svg` | The drawings: tooth anatomy, logo, loading |
 | `src/pdf_loader.py` | Reads the PDF page by page |
 | `src/indexer.py` | Cuts, embeds, stores and searches the text |
 | `src/qa.py` | Strict answers with page numbers |
@@ -98,6 +103,7 @@ number, and our code checks only that the page exists.
 | `src/checklist.py` | Extracts and checks the procedure steps |
 | `src/llm.py` | All Gemini calls, retries and error messages |
 | `src/limits.py` | Limits how much visitors can use the shared key |
+| `src/texts.py` | Every sentence of the site, in English and Arabic |
 | `src/ui.py` | HTML helpers, including right-to-left Arabic |
 | `scripts/make_sample_pdf.py` | Creates the sample lecture |
 
@@ -115,6 +121,8 @@ number, and our code checks only that the page exists.
 
 - No OCR: scanned pages, pictures and diagrams are not read.
 - Each question is independent. The app does not remember the previous one.
+- The quiz and the checklist are written in the language of the lecture, also on
+  the Arabic site.
 - Refreshing the browser clears the screen. Uploading the same PDF again is fast.
 - AI can still misread the lecture. Always check the source text.
 - The lecture text is sent to Google Gemini. Do not upload patient information.

@@ -1,10 +1,10 @@
 # Base (light) theme. The dark mode and the details are in static/style.css.
 [theme]
 base = "light"
-primaryColor = "#12A89B"
-backgroundColor = "#F3FBFC"
-secondaryBackgroundColor = "#D9F6F1"
-textColor = "#17283A"
+primaryColor = "#17917F"
+backgroundColor = "#F6FAF9"
+secondaryBackgroundColor = "#DCEFEC"
+textColor = "#11292D"
 baseRadius = "14px"
 
 [client]

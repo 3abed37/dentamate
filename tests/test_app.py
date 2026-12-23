@@ -1,11 +1,13 @@
 """Open the real app.py with Streamlit's test tool and click through it."""
 
+import re
+
 import pytest
 from streamlit.testing.v1 import AppTest
 
-from src import pdf_loader
+from src import pdf_loader, texts
 
-EMPTY_MESSAGE = "Upload a lecture PDF to get started"
+HERO_TITLE_WORD = "Every"
 
 
 def page_html(app: AppTest) -> str:
@@ -39,8 +41,17 @@ def app_with_lecture(app, collection, sample_pdf) -> AppTest:
     return app.run()
 
 
-def test_every_tab_shows_the_empty_state_first(app):
-    assert page_html(app).count(EMPTY_MESSAGE) == len(app.tabs)
+def test_first_screen_has_no_study_tools(app):
+    page = page_html(app)
+    assert HERO_TITLE_WORD in page and 'id="how"' in page
+    assert 'id="ask"' not in page
+    assert not app.chat_input
+
+
+def test_all_sections_are_on_one_page(app_with_lecture):
+    page = page_html(app_with_lecture)
+    for name in ("ask", "quiz", "checklist", "about"):
+        assert f'id="{name}"' in page and f'href="#{name}"' in page
 
 
 def test_ask_shows_answer_page_and_arabic(app_with_lecture):
@@ -85,7 +96,7 @@ def test_checklist_ticks_update_the_progress(app_with_lecture):
     assert not any(box.value for box in app.checkbox)
 
 
-def test_errors_are_friendly(app_with_lecture, monkeypatch):
+def test_errors_are_friendly_in_both_languages(app_with_lecture, monkeypatch):
     from src import llm
 
     def fail(*args):
@@ -94,6 +105,9 @@ def test_errors_are_friendly(app_with_lecture, monkeypatch):
     monkeypatch.setattr(llm, "generate_raw_json", fail)
     click(app_with_lecture, "Generate quiz")
     assert "Gemini is busy right now." in page_html(app_with_lecture)
+    click(app_with_lecture, "العربية")
+    click(app_with_lecture, texts.TEXTS["quiz_button"][1])
+    assert "Gemini عليه" in re.sub("<[^>]*>", "", page_html(app_with_lecture))
 
 
 def test_sample_lecture_button_opens_a_lecture(app):
@@ -109,12 +123,29 @@ def test_visitor_limit_is_friendly(app_with_lecture, monkeypatch):
 
 def test_switch_lecture_goes_back_to_the_start(app_with_lecture):
     click(app_with_lecture, "Switch lecture")
-    assert EMPTY_MESSAGE in page_html(app_with_lecture)
+    assert HERO_TITLE_WORD in page_html(app_with_lecture)
 
 
-def test_dark_mode_changes_only_the_theme_element(app):
-    """The number of elements must stay equal, or the open tab would reset."""
-    before = len(app.get("html"))
-    app.toggle(key="dark_mode").set_value(True).run()
-    assert "dm-dark\" hidden" in page_html(app)
-    assert len(app.get("html")) == before
+# ---------------------------------------------------------------------------
+# Languages
+# ---------------------------------------------------------------------------
+def test_language_button_changes_the_site_and_keeps_the_work(app_with_lecture):
+    app = app_with_lecture
+    click(app, "Generate checklist")
+    app.checkbox[0].check().run()
+    click(app, "العربية")
+    page = page_html(app)
+    assert "dm-ar" in page and texts.TEXTS["ask_title"][1] in page
+    assert texts.TEXTS["ask_title"][0] not in page
+    # The checklist, its tick and the lecture must survive the change.
+    assert app.checkbox[0].value is True
+    click(app, "English")
+    assert texts.TEXTS["ask_title"][0] in page_html(app)
+
+
+def test_both_languages_have_the_same_places_for_values():
+    for name, (english, arabic) in texts.TEXTS.items():
+        assert english.strip() and arabic.strip(), name
+        assert sorted(re.findall(r"{\w+}", english)) == sorted(
+            re.findall(r"{\w+}", arabic)
+        ), name

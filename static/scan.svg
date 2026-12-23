@@ -1,0 +1,12 @@
+<!-- Shown while the AI works: a line scans a molar, like an X-ray. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="128" height="128">
+  <style>
+    .tooth { stroke-dasharray: 1; animation: draw 2.4s ease-in-out infinite; }
+    .scan { animation: scan 1.2s ease-in-out infinite alternate; }
+    @keyframes draw { 0% { stroke-dashoffset: 1; } 55%, 100% { stroke-dashoffset: 0; } }
+    @keyframes scan { from { transform: translateY(0); } to { transform: translateY(46px); } }
+  </style>
+  <path d="M32 14C25 8 12 9 12 23C12 32 17 36 18 44C19 52 20 57 24 57C29 57 27 42 32 42C37 42 35 57 40 57C44 57 45 52 46 44C47 36 52 32 52 23C52 9 39 8 32 14Z" fill="#17A394" fill-opacity="0.12" stroke="#17A394" stroke-opacity="0.35" stroke-width="3"/>
+  <path class="tooth" pathLength="1" d="M32 14C25 8 12 9 12 23C12 32 17 36 18 44C19 52 20 57 24 57C29 57 27 42 32 42C37 42 35 57 40 57C44 57 45 52 46 44C47 36 52 32 52 23C52 9 39 8 32 14Z" fill="none" stroke="#17A394" stroke-width="3" stroke-linecap="round"/>
+  <path class="scan" d="M4 9H60" stroke="#E8795A" stroke-width="2.5" stroke-linecap="round"/>
+</svg>

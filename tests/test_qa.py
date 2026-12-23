@@ -13,7 +13,7 @@ def fake_reply(monkeypatch, **changes):
         "found": True,
         "answer": "An answer",
         "source_numbers": [1],
-        "arabic_explanation": "",
+        "hard_terms": [],
     }
     reply.update(changes)
     monkeypatch.setattr(llm, "generate_raw_json", lambda *args: json.dumps(reply))
@@ -74,13 +74,20 @@ def test_list_items_get_their_own_lines():
     )
 
 
+def make_terms(*pairs):
+    return [qa.Term(term=term, meaning=meaning) for term, meaning in pairs]
+
+
 def test_explained_terms_must_be_in_the_lecture():
-    explanation = "- A (Gingivitis): wrong term\nB (Gingiva): right term"
+    # "\u0645\u0639\u0646\u0649" is an Arabic word.
+    terms = make_terms(
+        ("Gingivitis", "\u0645\u0639\u0646\u0649"), ("Gingiva", "\u0645\u0639\u0646\u0649")
+    )
     lecture = "A bad clamp can injure the gingiva."
-    assert qa.clean_explanation(explanation, lecture) == "B (Gingiva): right term"
+    assert qa.clean_terms(terms, lecture) == "Gingiva: \u0645\u0639\u0646\u0649"
 
 
-def test_explanation_lines_with_strange_letters_are_removed():
-    # "\u0e31\u0e19" are Thai letters.
-    explanation = "A (Clamp): bad \u0e31\u0e19\nB (Clamp): good"
-    assert qa.clean_explanation(explanation, "clamp") == "B (Clamp): good"
+def test_bad_meanings_are_removed():
+    # "\u0e31\u0e19" are Thai letters. The second meaning is not Arabic at all.
+    terms = make_terms(("Clamp", "\u0645\u0639 \u0e31\u0e19"), ("Clamp", "a metal ring"))
+    assert qa.clean_terms(terms, "clamp") == ""

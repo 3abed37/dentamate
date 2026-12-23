@@ -1,0 +1,6 @@
+<!-- The DentaMate mark: the outline of a molar in a dark teal square. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="128" height="128">
+  <rect width="64" height="64" rx="15" fill="#0E5A5E"/>
+  <path d="M32 18C26 13 15 14 15 26C15 34 19 37 20 44C21 51 22 54 25 54C29 54 28 42 32 42C36 42 35 54 39 54C42 54 43 51 44 44C45 37 49 34 49 26C49 14 38 13 32 18Z" fill="none" stroke="#FFFFFF" stroke-width="3.4" stroke-linejoin="round"/>
+  <path d="M23 27C27 24 29 28 32 28C35 28 37 24 41 27" fill="none" stroke="#F2A083" stroke-width="3" stroke-linecap="round"/>
+</svg>

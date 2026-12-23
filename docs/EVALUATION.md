@@ -46,7 +46,8 @@ TODO: write two or three sentences about what these numbers mean.
 |----------|-----------------|--------------|-----------------|-------------------------|
 | Why do we use a rubber dam? (asked in Arabic) | It took 270 seconds | `gemini-3.8-flash` was overloaded and timed out | Faster model, a backup model and a 40-second limit (`config.py`, `src/llm.py`) | 2 to 14 seconds in our checks |
 | Why do we use a rubber dam? (asked in Arabic) | The answer was in English | The language rule was too weak | Our code detects Arabic letters and names the language (`language_rule`) | Answered in Egyptian Arabic |
-| What precautions should I remember? | It wrote "Gingivitis" for the gum, instead of "gingiva" | The AI copied the example in our prompt | New example, and a check that each English term is in the lecture (`clean_explanation`) | "Gingiva" in 3 of 3 repeats |
+| What precautions should I remember? | It wrote "Gingivitis" for the gum, instead of "gingiva" | The AI copied the example in our prompt | New example, and a check that each English term is in the lecture (`clean_terms`) | "Gingiva" in 3 of 3 repeats |
+| Which instruments or materials are mentioned? | It called the rubber dam clamp "شاش كلوتش", which means nothing | We asked for an Arabic name of each term, and the AI invented one | The term stays in English, and the AI explains only its meaning | No invented names in 7 questions, asked twice. Small spelling mistakes still happen |
 | What is the function of the clamp forceps? | One Arabic line had a wrong word and Thai letters | The small model is weaker in Arabic | We remove lines with strange letters and ask only for hard terms | TODO: check again with your lecture |
 | Who won the 2018 world cup? | Refused, but only by the AI, not by our distance check | `MAX_DISTANCE` was too high (0.75) | Lowered to 0.5 after measuring distances | Refused without asking the AI |
 | TODO: your own findings | | | | |

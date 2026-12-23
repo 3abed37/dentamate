@@ -1,586 +1,505 @@
 /* DentaMate theme.
-   1. Colors  2. Page and text  3. Moving background  4. Welcome banner
-   5. Streamlit widgets  6. Our own cards  7. Quiz  8. Checklist
-   9. Loading and confetti  10. Animations  11. Phones and reduced motion
+   1. Colors  2. Page and text  3. Top bar  4. First screen  5. Sections
+   6. Streamlit widgets  7. Cards and answers  8. Quiz  9. Checklist
+   10. Loading and confetti  11. Animations  12. Phones and reduced motion
 
    Names that start with "dm-" are ours. Names like [data-testid="..."] and
    ".st-key-..." belong to Streamlit. If a Streamlit update changes them, the app
-   still works, but some of these styles may stop applying. */
+   still works, but some of these styles may stop applying.
 
-@import url("https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;600;700;800&family=Cairo:wght@400;600;700&family=Nunito:wght@400;600;700;800&display=swap");
+   Never write the "less than" sign in this file: Streamlit's security check
+   removes a style that has it. That is why @property below uses "\3C ". */
+
+@import url("https://fonts.googleapis.com/css2?family=Alexandria:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap");
 
 /* ---------- 1. Colors: change the whole look from here ---------- */
-/* @property tells the browser that these are colors, so it can fade smoothly
-   from one to the other when the student opens another tab. "\3C " means the
-   "less than" sign. Streamlit's security check removes a style that has the
-   real sign in it, so never write that sign in this file. */
-@property --glow-1 { syntax: "\3C color>"; inherits: true; initial-value: #5FE3D0; }
-@property --glow-2 { syntax: "\3C color>"; inherits: true; initial-value: #7CC4FF; }
-@property --glow-3 { syntax: "\3C color>"; inherits: true; initial-value: #FFD66B; }
-@property --percent { syntax: "\3C number>"; inherits: true; initial-value: 0; }
-
+/* One family of teal, and coral (its opposite color) for what matters most. */
 :root {
-  --bg: #F3FBFC;
-  --card: rgba(255, 255, 255, 0.88);
-  --solid: #FFFFFF;
-  --border: #D3E3EA;
-  --text: #17283A;
-  --muted: #52616F;
+  --bg: #F6FAF9;
+  --tint: #E6F2F0;            /* Background of every second section */
+  --card: #FFFFFF;
+  --border: #CFE0DD;
+  --text: #11292D;
+  --muted: #4C6468;
+  --accent: #17917F;          /* Lines, icons, progress */
+  --accent-strong: #0B665F;   /* Readable text */
+  --accent-soft: #DCEFEC;
+  --deep-1: #072E35;          /* First screen and About: always dark */
+  --deep-2: #0D5458;
+  --coral: #E8795A;
+  --button-1: #C2492A;        /* Main buttons */
+  --button-2: #A83A2C;
+  --sand: #FCEFE6;
   --good: #17683F;
-  --good-soft: #DDF7E8;
+  --good-soft: #E0F4E8;
   --bad: #A8322E;
-  --bad-soft: #FFE6E2;
-  --sun: #FFB63D;
-  --sun-soft: #FFF3D9;
-  --shadow: 0 10px 30px rgba(23, 60, 90, 0.10);
-  --glow-strength: 0.55;
-  --display: "Baloo Bhaijaan 2", "Cairo", system-ui, sans-serif;
-
-  /* The Ask tab: turquoise. The other tabs change these six colors below. */
-  --accent: #12A89B;          /* Borders, icons, progress */
-  --accent-strong: #0B716B;   /* Readable text */
-  --accent-soft: #D9F6F1;
-  --button-1: #0B756F;        /* A button fades from color 1 to color 2 */
-  --button-2: #1D5FC4;
-  --glow-1: #5FE3D0; --glow-2: #7CC4FF; --glow-3: #FFD66B;
-  transition: --glow-1 0.9s, --glow-2 0.9s, --glow-3 0.9s;
+  --bad-soft: #FDEAE6;
+  --shadow: 0 12px 32px rgba(7, 46, 53, 0.09);
+  --display: "Alexandria", "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --body: "IBM Plex Sans", "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --smooth: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-/* app.py adds a hidden .dm-dark element when dark mode is on. */
-:root:has(.dm-dark) {
-  --bg: #0E1826;
-  --card: rgba(26, 40, 59, 0.90);
-  --solid: #1A283B;
-  --border: #33475F;
-  --text: #EAF1F8;
-  --muted: #AFBFCF;
-  --good: #86E3AE;
-  --good-soft: #17402F;
-  --bad: #FFB0A6;
-  --bad-soft: #4A2529;
-  --sun-soft: #43351D;
-  --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
-  --glow-strength: 0.26;
-  --accent-strong: #6BE6D6;
-  --accent-soft: #143F45;
+/* static/theme.js writes data-theme="dark" on the page. */
+:root[data-theme="dark"] {
+  --bg: #0A1D21;
+  --tint: #0E272C;
+  --card: #132F35;
+  --border: #28494F;
+  --text: #E8F3F1;
+  --muted: #A9C0C1;
+  --accent: #45B9A8;
+  --accent-strong: #7FD6C8;
+  --accent-soft: #17434A;
+  --deep-1: #051619;
+  --deep-2: #0B3B40;
+  --sand: #3A2A22;
+  --good: #8FE0B2;
+  --good-soft: #16402F;
+  --bad: #FFB3A6;
+  --bad-soft: #47262A;
+  --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
   color-scheme: dark;
 }
 
-/* Every tab has its own colors. Tab 2 is Quiz, 3 is Checklist, 4 is About. */
-:root:has([data-testid="stTab"]:nth-of-type(2)[aria-selected="true"]) {
-  --accent: #A04DF0; --accent-strong: #7130BE; --accent-soft: #F0E4FF;
-  --button-1: #7A35C9; --button-2: #C2256E;
-  --glow-1: #CFA3FF; --glow-2: #FF9CCB; --glow-3: #8FD9FF;
+/* The dark mode circle: the browser must not add its own fade. */
+::view-transition-old(root), ::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
 }
-:root:has([data-testid="stTab"]:nth-of-type(3)[aria-selected="true"]) {
-  --accent: #F2703A; --accent-strong: #A83C0C; --accent-soft: #FFE8DA;
-  --button-1: #B4420F; --button-2: #C2256E;
-  --glow-1: #FFB48A; --glow-2: #FFD66B; --glow-3: #FF9CB8;
-}
-:root:has([data-testid="stTab"]:nth-of-type(4)[aria-selected="true"]) {
-  --accent: #3B8BF5; --accent-strong: #1D57AF; --accent-soft: #DFECFF;
-  --button-1: #1F5FBF; --button-2: #7A35C9;
-  --glow-1: #8FC2FF; --glow-2: #6FE6D2; --glow-3: #CFA3FF;
-}
-:root:has(.dm-dark):has([data-testid="stTab"]:nth-of-type(2)[aria-selected="true"]) {
-  --accent-strong: #D3B0FF; --accent-soft: #38285A;
-}
-:root:has(.dm-dark):has([data-testid="stTab"]:nth-of-type(3)[aria-selected="true"]) {
-  --accent-strong: #FFB78F; --accent-soft: #4C2E22;
-}
-:root:has(.dm-dark):has([data-testid="stTab"]:nth-of-type(4)[aria-selected="true"]) {
-  --accent-strong: #9CC8FF; --accent-soft: #1F3A60;
-}
+
+/* A number that can be animated (used by the score ring). */
+@property --percent { syntax: "\3C number>"; inherits: true; initial-value: 0; }
 
 /* ---------- 2. Page and text ---------- */
 /* "isolation" keeps the moving background behind the page content. */
 .stApp { background: var(--bg); color: var(--text); isolation: isolate; }
+/* Only the content turns around, so the scroll bar stays on the right. */
+.stApp:has(.dm-ar) [data-testid="stMainBlockContainer"] { direction: rtl; }
 .stApp, .stApp button, .stApp input, .stApp textarea, .stApp p, .stApp label {
-  font-family: "Nunito", "Cairo", system-ui, sans-serif;
+  font-family: var(--body);
 }
-.stApp h1, .stApp h2, .stApp h3 { font-family: var(--display); }
-/* Cards fly in from the sides. This stops them from adding a scroll bar. */
-[data-testid="stMain"] { overflow-x: hidden; }
-[data-testid="stMainBlockContainer"] {
-  max-width: 960px;
-  padding-top: 2rem;
-  padding-bottom: 5rem;
-}
-
-/* Hide the default Streamlit header content, menu and footer. The header stays
-   in the page (see-through), because on phones it holds the button that opens
-   the sidebar. */
-[data-testid="stHeader"] { background: transparent; }
-[data-testid="stMainMenu"], [data-testid="stAppDeployButton"],
-[data-testid="stStatusWidget"], [data-testid="stDecoration"], footer {
-  display: none !important;
-}
-
+.stApp h1, .stApp h2, .stApp h3 { font-family: var(--display); letter-spacing: 0; }
 .stApp h2, .stApp h3, .stApp p, .stApp label, .stApp li { color: var(--text); }
-[data-testid="stCaptionContainer"] { opacity: 1; color: var(--muted); }
-[data-testid="stCaptionContainer"] p { color: var(--muted); }
+
+/* Our page has its own top bar, so the Streamlit one is hidden. */
+[data-testid="stHeader"], [data-testid="stStatusWidget"], footer { display: none !important; }
+/* overflow-x: cards slide in from the sides, and must not add a scroll bar. */
+[data-testid="stMain"] { overflow-x: hidden; scroll-behavior: smooth; }
+[data-testid="stMainBlockContainer"] { max-width: 1120px; padding: 0 28px; }
+[data-testid="stMainBlockContainer"] > [data-testid="stVerticalBlock"] { gap: 0; }
+[data-testid="stCaptionContainer"] { opacity: 1; }
+[data-testid="stCaptionContainer"] p { color: var(--muted); font-size: 0.9rem; }
 
 .stApp .arabic {
   direction: rtl;
   text-align: right;
-  font-family: "Cairo", "Tajawal", "Segoe UI", sans-serif;
+  font-family: "IBM Plex Sans Arabic", "Segoe UI", sans-serif;
   line-height: 1.9;
 }
 
-/* ---------- 3. Moving background ---------- */
-.dm-sky { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
-/* Three big soft circles of light. Each one is a gradient that fades to
-   nothing, which is much lighter for phones than a real blur effect. */
-.dm-glow {
-  position: absolute; width: 75vmax; height: 75vmax; border-radius: 50%;
-  opacity: var(--glow-strength);
+/* Two very soft lights that move slowly behind the page. */
+.dm-sky { position: fixed; inset: 0; z-index: -2; overflow: hidden; pointer-events: none; }
+.dm-sky i {
+  position: absolute; width: 70vmax; height: 70vmax; border-radius: 50%; opacity: 0.26;
+  background: radial-gradient(circle, var(--accent), transparent 65%);
+  top: -30vmax; inset-inline-end: -25vmax;
+  animation: dm-drift 22s ease-in-out infinite alternate;
 }
-.dm-glow:nth-child(1) {
-  top: -38vmax; left: -22vmax;
-  background: radial-gradient(circle, var(--glow-1), transparent 66%);
-  animation: dm-drift-1 17s ease-in-out infinite alternate;
-}
-.dm-glow:nth-child(2) {
-  top: -20vmax; right: -34vmax;
-  background: radial-gradient(circle, var(--glow-2), transparent 66%);
-  animation: dm-drift-2 21s ease-in-out infinite alternate;
-}
-.dm-glow:nth-child(3) {
-  bottom: -44vmax; left: 18vw;
-  background: radial-gradient(circle, var(--glow-3), transparent 66%);
-  animation: dm-drift-3 19s ease-in-out infinite alternate;
-}
-/* Small shapes that float up from the bottom of the screen. */
-.dm-floater {
-  position: absolute; bottom: -80px; color: var(--accent); opacity: 0;
-  animation: dm-rise linear infinite;
-}
-.dm-floater .dm-tooth { width: 100%; animation: none; }
-.dm-floater.bubble { border: 4px solid; border-radius: 50%; }
-.dm-floater.star {
-  background: currentColor;
-  clip-path: polygon(50% 0, 63% 37%, 100% 50%, 63% 63%, 50% 100%, 37% 63%, 0 50%, 37% 37%);
+.dm-sky i + i {
+  background: radial-gradient(circle, var(--coral), transparent 65%);
+  top: auto; bottom: -42vmax; inset-inline: -25vmax auto; opacity: 0.22;
+  animation-duration: 28s; animation-direction: alternate-reverse;
 }
 
-/* ---------- 4. Welcome banner ---------- */
-.dm-hero {
-  position: relative; display: flex; align-items: center; gap: 24px;
-  justify-content: space-between;
-  padding: 26px 34px; border-radius: 30px; overflow: hidden; color: #FFFFFF;
-  background: linear-gradient(115deg, var(--button-1), var(--button-2), #7A35C9, #C2256E);
-  background-size: 200% 100%;
-  box-shadow: 0 18px 40px rgba(23, 60, 90, 0.22);
-  animation: dm-pop 0.7s cubic-bezier(0.2, 1.3, 0.4, 1) both,
-             dm-flow 12s ease-in-out infinite alternate;
+/* ---------- 3. Top bar ---------- */
+/* The box around the bar is the one that must stay at the top. */
+:has(> .st-key-topbar) { position: sticky; top: 0; z-index: 50; }
+.st-key-topbar {
+  position: relative;
+  padding: 10px 0; gap: 14px !important; flex-wrap: nowrap !important;
 }
-/* See-through bubbles in the corners of the banner. */
-.dm-hero::before, .dm-hero::after {
-  content: ""; position: absolute; border-radius: 50%;
-  background: rgba(255, 255, 255, 0.10);
-  animation: dm-bob 7s ease-in-out infinite;
+/* Its background is wider than the page content: from edge to edge. */
+.st-key-topbar::before {
+  content: ""; position: absolute; inset: 0 calc(50% - 50vw); z-index: -1;
+  background: var(--bg); border-bottom: 1px solid var(--border);
 }
-.dm-hero::before { width: 190px; height: 190px; right: -40px; top: -70px; }
-.dm-hero::after { width: 110px; height: 110px; left: 38%; bottom: -62px; animation-delay: -3s; }
-.dm-hero > * { position: relative; z-index: 1; }
+/* A thin line that shows how far the student scrolled. */
+.st-key-topbar::after {
+  content: ""; position: absolute; bottom: -1px; height: 3px;
+  inset-inline: calc(50% - 50vw);
+  background: linear-gradient(90deg, var(--accent), var(--coral));
+  transform: scaleX(0); transform-origin: left;
+}
+.stApp:has(.dm-ar) .st-key-topbar::after { transform-origin: right; }
+.st-key-topbar > div:first-child { flex: 1 1 auto; }
+.st-key-topbar > div:not(:first-child) { flex: 0 0 auto; width: auto; }
+
+.dm-logo { display: flex; align-items: center; gap: 11px; }
+.dm-mark { width: 40px; height: 40px; display: block; }
+.dm-logo strong { display: block; font-family: var(--display); font-weight: 700; font-size: 1.1rem; line-height: 1.25; }
+.dm-logo small { color: var(--muted); font-size: 0.78rem; }
+
+.dm-nav { display: flex; gap: 4px; }
+.stApp .dm-nav a {
+  position: relative; padding: 10px 13px; border-radius: 10px; white-space: nowrap;
+  color: var(--text); text-decoration: none; font-weight: 500; font-size: 0.95rem;
+}
+/* A line that grows under the link. */
+.dm-nav a::after {
+  content: ""; position: absolute; inset: auto 13px 5px; height: 2px;
+  background: var(--coral); transform: scaleX(0); transition: transform 0.3s var(--smooth);
+}
+.dm-nav a:hover::after, .dm-nav a:focus-visible::after { transform: scaleX(1); }
+
+.dm-theme {
+  width: 46px; height: 46px; border-radius: 50%; cursor: pointer;
+  display: grid; place-items: center;
+  background: var(--card); border: 1px solid var(--border); color: var(--accent-strong);
+  transition: transform 0.35s var(--smooth), border-color 0.2s;
+}
+.dm-theme:hover { transform: rotate(-18deg) scale(1.06); border-color: var(--accent); }
+/* The crescent is a circle that shows only its inner shadow. */
+.dm-theme span {
+  width: 20px; height: 20px; border-radius: 50%;
+  box-shadow: inset -7px -4px 0 0 currentColor;
+  transform: rotate(8deg);
+  transition: box-shadow 0.5s var(--smooth), transform 0.5s var(--smooth);
+}
+/* In dark mode the shadow fills the circle, and eight dots make a sun. */
+:root[data-theme="dark"] .dm-theme span {
+  transform: scale(0.52) rotate(90deg);
+  box-shadow: inset -20px -20px 0 0 currentColor,
+    0 -19px 0 -7px currentColor, 0 19px 0 -7px currentColor,
+    19px 0 0 -7px currentColor, -19px 0 0 -7px currentColor,
+    13px 13px 0 -7px currentColor, -13px 13px 0 -7px currentColor,
+    13px -13px 0 -7px currentColor, -13px -13px 0 -7px currentColor;
+}
+
+/* ---------- 4. First screen ---------- */
+/* These parts are dark from edge to edge, in both themes. */
+.st-key-hero, .st-key-lecturebar, .st-key-section_about { position: relative; }
+.st-key-hero::before, .st-key-lecturebar::before, .st-key-section_about::before {
+  content: ""; position: absolute; inset: 0 calc(50% - 50vw); z-index: -1;
+  background:
+    radial-gradient(circle at 78% 20%, rgba(127, 214, 200, 0.22), transparent 42%),
+    radial-gradient(circle at 12% 110%, rgba(232, 121, 90, 0.38), transparent 40%),
+    linear-gradient(120deg, var(--deep-1), var(--deep-2), var(--deep-1));
+  background-size: 160% 160%;
+  animation: dm-flow 16s ease-in-out infinite alternate;
+}
+.st-key-hero { padding: 56px 0 64px; }
+.st-key-hero [data-testid="stHorizontalBlock"] { align-items: center; }
 .stApp .dm-hero h1 {
-  margin: 0; padding: 0; color: #FFFFFF;
-  font-size: clamp(1.9rem, 5vw, 2.9rem); font-weight: 800; line-height: 1.12;
-  text-wrap: balance;
+  margin: 0; padding: 0; color: #FFFFFF; font-weight: 700;
+  font-size: clamp(2.1rem, 4.6vw, 3.5rem); line-height: 1.18; text-wrap: balance;
 }
-.stApp .dm-hero p { margin: 10px 0 0; color: #FFFFFF; font-size: 1.05rem; overflow-wrap: anywhere; }
-/* The words of the headline jump in one after the other. */
-.dm-hero h1 span {
-  display: inline-block;
-  animation: dm-word 0.6s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+.stApp:has(.dm-ar) .dm-hero h1 { line-height: 1.4; }
+.stApp .dm-hero p { margin: 16px 0 10px; max-width: 34em; color: #D3E8E5; font-size: 1.1rem; line-height: 1.7; }
+/* The words rise into place one after the other. */
+.dm-hero h1 span { display: inline-block; animation: dm-word 0.8s var(--smooth) both; }
+.dm-anatomy { display: block; width: 100%; max-width: 560px; height: auto; margin: 0 auto; direction: ltr; }
+.stApp .st-key-hero label p { color: #FFFFFF; font-weight: 600; }
+.st-key-hero [data-testid="stTooltipIcon"] * { color: #D3E8E5 !important; stroke: #D3E8E5; }
+.stApp .st-key-hero .dm-loading p { color: #FFFFFF; }
+
+.st-key-lecturebar { padding: 20px 0; flex-wrap: nowrap !important; }
+.st-key-lecturebar > div:first-child { flex: 1 1 auto; min-width: 0; }
+.dm-lecture { animation: dm-side 0.7s var(--smooth) both; }
+.dm-lecture small { display: block; color: #DCEDEA; }
+.dm-lecture strong { display: block; color: #FFFFFF; font-family: var(--display); font-size: 1.25rem; font-weight: 600; overflow-wrap: anywhere; }
+
+/* ---------- 5. Sections ---------- */
+[class*="st-key-section_"] { position: relative; padding: 72px 0; }
+.st-key-section_quiz::before, .st-key-section_how::before {
+  content: ""; position: absolute; inset: 0 calc(50% - 50vw); z-index: -1;
+  background: var(--tint); border-block: 1px solid var(--border);
 }
-.dm-hero .dm-tooth { width: 168px; flex: none; }
-/* After a lecture is open the banner gets smaller, to leave room for work. */
-.dm-hero.small { padding: 12px 26px; border-radius: 22px; }
-.stApp .dm-hero.small h1 { font-size: 1.4rem; }
-.stApp .dm-hero.small p { margin-top: 2px; font-size: 0.95rem; }
-.dm-hero.small .dm-tooth { width: 72px; }
+/* scroll-margin: stop below the top bar when a link jumps here. */
+.dm-header { scroll-margin-top: 110px; margin-bottom: 8px; }
+.stApp .dm-header h2 { margin: 0; padding: 0; font-size: clamp(1.6rem, 3vw, 2.2rem); font-weight: 700; line-height: 1.35; }
+.dm-header h2::after {
+  content: ""; display: block; width: 56px; height: 4px; margin-top: 12px; border-radius: 4px;
+  background: linear-gradient(90deg, var(--coral), var(--accent));
+}
+.stApp .dm-header p { margin: 14px 0 0; max-width: 38em; color: var(--muted); font-size: 1.05rem; line-height: 1.7; }
 
-/* The tooth character. Its eyes, arm and stars move inside static/tooth.svg. */
-.dm-tooth { display: block; height: auto; animation: dm-bob 3.6s ease-in-out infinite; }
+.dm-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; margin-top: 26px; }
+.dm-how { border-top: 2px solid var(--accent); padding-top: 18px; }
+.dm-how b { font-family: var(--display); font-size: 2.2rem; font-weight: 600; color: var(--coral); line-height: 1; }
+.stApp .dm-how h3 { margin: 12px 0 6px; padding: 0; font-size: 1.15rem; font-weight: 600; }
+.stApp .dm-how p { margin: 0; color: var(--muted); line-height: 1.7; }
 
-/* ---------- 5. Streamlit widgets ---------- */
-[data-testid="stSidebar"], [data-testid="stSidebarContent"] { background: var(--card); color: var(--text); }
-[data-testid="stSidebar"] { border-right: 1px solid var(--border); }
+.stApp .st-key-section_about h2, .stApp .st-key-section_about h3 { color: #FFFFFF; }
+.stApp .st-key-section_about p { color: #D3E8E5; }
+.dm-about { display: grid; grid-template-columns: repeat(3, 1fr); gap: 36px; margin-top: 26px; }
+.dm-about h3 { margin: 0 0 8px; padding: 0; font-size: 1.05rem; font-weight: 600; }
+.dm-about p { margin: 0 0 22px; line-height: 1.75; font-size: 0.97rem; }
 
+/* ---------- 6. Streamlit widgets ---------- */
 .stButton button, .stDownloadButton button, .stFormSubmitButton button,
 [data-testid="stFileUploaderDropzone"] button {
   position: relative; overflow: hidden;
-  background: var(--solid);
-  color: var(--text);
-  border: 2px solid var(--border);
-  border-radius: 16px;
+  background: var(--card); color: var(--text);
+  border: 1px solid var(--border); border-radius: 12px;
   min-height: 46px;           /* Easy to tap with a finger */
-  font-weight: 700;
-  transition: transform 0.25s cubic-bezier(0.2, 1.8, 0.4, 1), border-color 0.2s,
-              background-color 0.2s, box-shadow 0.2s;
+  font-weight: 600;
+  transition: transform 0.25s var(--smooth), border-color 0.2s, background-color 0.2s, box-shadow 0.25s;
 }
-.stButton button:hover, .stDownloadButton button:hover,
-.stFormSubmitButton button:hover, [data-testid="stFileUploaderDropzone"] button:hover {
-  background: var(--accent-soft);
-  border-color: var(--accent);
-  color: var(--text);
-  transform: translateY(-3px) scale(1.02);
-  box-shadow: 0 8px 20px rgba(23, 60, 90, 0.16);
+.stButton button:hover, .stDownloadButton button:hover, .stFormSubmitButton button:hover,
+[data-testid="stFileUploaderDropzone"] button:hover {
+  background: var(--accent-soft); border-color: var(--accent); color: var(--text);
+  transform: translateY(-2px); box-shadow: var(--shadow);
 }
 .stApp .stButton button:active, .stApp .stFormSubmitButton button:active,
-.stApp .stDownloadButton button:active { transform: scale(0.96); }
+.stApp .stDownloadButton button:active { transform: scale(0.97); }
 
-[data-testid="stBaseButton-primary"],
-[data-testid="stBaseButton-primaryFormSubmit"] {
-  background: linear-gradient(100deg, var(--button-1), var(--button-2), var(--button-1)) !important;
-  background-size: 220% 100% !important;
-  border-color: transparent !important;
-  padding-inline: 26px !important;
-  animation: dm-flow 5s ease-in-out infinite alternate;
+[data-testid="stBaseButton-primary"], [data-testid="stBaseButton-primaryFormSubmit"] {
+  background: linear-gradient(110deg, var(--button-1), var(--button-2)) !important;
+  border-color: transparent !important; padding-inline: 26px !important;
 }
-[data-testid="stBaseButton-primary"] p,
-[data-testid="stBaseButton-primaryFormSubmit"] p { color: #FFFFFF; font-weight: 800; }
-/* A stripe of light that slides over the main buttons. */
-[data-testid="stBaseButton-primary"]::after,
-[data-testid="stBaseButton-primaryFormSubmit"]::after {
-  content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 38%;
-  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.38), transparent);
-  animation: dm-shine 3.4s ease-in-out infinite;
+[data-testid="stBaseButton-primary"] p, [data-testid="stBaseButton-primaryFormSubmit"] p { color: #FFFFFF; }
+/* A stripe of light that crosses the button when the mouse is on it. */
+[data-testid="stBaseButton-primary"]::after, [data-testid="stBaseButton-primaryFormSubmit"]::after {
+  content: ""; position: absolute; inset: 0 auto 0 0; width: 40%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+  transform: translateX(-130%);
 }
+[data-testid="stBaseButton-primary"]:hover::after,
+[data-testid="stBaseButton-primaryFormSubmit"]:hover::after { transform: translateX(380%); transition: transform 0.8s ease; }
+
+/* Buttons on the dark parts of the page. */
+.st-key-sample button, .st-key-switch button {
+  background: transparent; border-color: rgba(255, 255, 255, 0.45);
+}
+.st-key-sample button p, .st-key-switch button p { color: #FFFFFF; }
+.st-key-sample button:hover, .st-key-switch button:hover { background: rgba(255, 255, 255, 0.14); border-color: #FFFFFF; }
 
 /* A clear outline for people who use the keyboard. */
-.stApp button:focus-visible, .stApp summary:focus-visible {
-  outline: 3px solid var(--accent-strong) !important;
-  outline-offset: 2px;
+.stApp button:focus-visible, .stApp summary:focus-visible, .stApp a:focus-visible {
+  outline: 3px solid var(--coral) !important; outline-offset: 2px;
 }
 
 [data-testid="stTextInputRootElement"], [data-testid="stChatInput"] > div,
 [data-testid="stFileUploaderDropzone"] {
-  background: var(--solid) !important;
-  border: 2px solid var(--border) !important;
-  border-radius: 18px !important;
-  transition: border-color 0.2s, box-shadow 0.2s;
+  background: var(--card) !important; border: 1px solid var(--border) !important;
+  border-radius: 14px !important;
+  transition: border-color 0.2s, box-shadow 0.2s, transform 0.3s var(--smooth);
 }
-[data-testid="stTextInputRootElement"]:focus-within,
-[data-testid="stChatInput"] > div:focus-within {
-  border-color: var(--accent) !important;
-  box-shadow: 0 0 0 5px var(--accent-soft) !important;
+[data-testid="stTextInputRootElement"]:focus-within, [data-testid="stChatInput"] > div:focus-within {
+  border-color: var(--accent) !important; box-shadow: 0 0 0 4px var(--accent-soft) !important;
 }
-[data-testid="stTextInputRootElement"] *, [data-testid="stChatInput"] * {
-  background-color: transparent;
-}
-[data-testid="stTextInput"] input, [data-testid="stChatInput"] textarea {
-  color: var(--text) !important;
-  caret-color: var(--accent);
-}
-[data-testid="stTextInput"] input::placeholder,
-[data-testid="stChatInput"] textarea::placeholder {
-  color: var(--muted) !important;
-  opacity: 1;
-}
-[data-testid="stFileUploaderDropzone"] {
-  border-style: dashed !important;
-  border-color: var(--accent) !important;
-}
-[data-testid="stFileUploaderDropzone"]:hover { background: var(--accent-soft) !important; }
-[data-testid="stFileUploaderDropzone"] span,
-[data-testid="stFileUploaderDropzone"] small { color: var(--muted); }
+[data-testid="stTextInputRootElement"] *, [data-testid="stChatInput"] * { background-color: transparent; }
+[data-testid="stTextInput"] input, [data-testid="stChatInput"] textarea { color: var(--text) !important; caret-color: var(--accent); }
+[data-testid="stTextInput"] input::placeholder, [data-testid="stChatInput"] textarea::placeholder { color: var(--muted) !important; opacity: 1; }
+[data-testid="stChatInputSubmitButton"], [data-testid="stChatInputSubmitButton"] * { color: var(--accent-strong) !important; }
+[data-testid="stFileUploaderDropzone"] { border: 2px dashed var(--accent) !important; padding: 20px; }
+[data-testid="stFileUploaderDropzone"]:hover { transform: translateY(-3px); box-shadow: 0 16px 34px rgba(0, 0, 0, 0.28); }
+[data-testid="stFileUploaderDropzone"] span, [data-testid="stFileUploaderDropzone"] small { color: var(--muted); }
+/* The switch when it is off. Without this it is invisible in dark mode. */
+.st-key-explain_arabic label:not(:has(input:checked)) > div:not([data-testid="stWidgetLabel"]) { background: var(--muted) !important; }
+/* The slider and the switch are drawn for left-to-right pages. */
+[data-testid="stSlider"], [data-testid="stCheckbox"] label > :not([data-testid="stWidgetLabel"]) { direction: ltr; }
+.stApp:has(.dm-ar) [data-testid="stSlider"] label { direction: rtl; }
+[data-testid="stSliderThumbValue"], [data-testid="stSliderTickBar"] { color: var(--text); }
 
-/* Icons of the send button and of the button that opens the sidebar. */
-[data-testid="stChatInputSubmitButton"], [data-testid="stChatInputSubmitButton"] *,
-[data-testid="stSidebarCollapseButton"] *, [data-testid="stExpandSidebarButton"],
-[data-testid="stExpandSidebarButton"] * { color: var(--accent-strong) !important; }
-
-/* The four tabs look like colored pills. */
-[data-testid="stTabs"] [role="tablist"] {
-  gap: 8px; padding: 7px; margin-top: 6px;
-  background: var(--card); border: 1px solid var(--border); border-radius: 20px;
-  box-shadow: var(--shadow);
+[data-testid="stProgressBarTrack"] { background: var(--border); height: 8px; border-radius: 99px; overflow: hidden; }
+[data-testid="stProgressBarTrack"] > div {
+  height: 100%; background: linear-gradient(90deg, var(--accent), var(--coral));
+  transition: transform 0.7s var(--smooth);
 }
-[data-testid="stTab"] {
-  flex: 1; justify-content: center; min-height: 46px; padding: 0 12px;
-  border-radius: 14px;
-  transition: background-color 0.25s, transform 0.25s cubic-bezier(0.2, 1.8, 0.4, 1);
-}
-/* Hide the thin line that Streamlit draws under the tabs. */
-.react-aria-SelectionIndicator { display: none; }
-[data-testid="stTabs"] [role="tablist"]::after, [data-testid="stTabs"] [role="tablist"]::before { display: none; }
-[data-testid="stTab"]:hover { background: var(--accent-soft); transform: translateY(-2px); }
-[data-testid="stTab"] p { font-weight: 800; font-size: 1rem; color: var(--muted); }
-[data-testid="stTab"][aria-selected="true"] {
-  background: linear-gradient(100deg, var(--button-1), var(--button-2));
-  box-shadow: 0 6px 16px rgba(23, 60, 90, 0.24);
-  animation: dm-pop 0.45s cubic-bezier(0.2, 1.6, 0.4, 1);
-}
-[data-testid="stTab"][aria-selected="true"] p { color: #FFFFFF; }
 
-[data-testid="stSlider"] [data-testid="stSliderThumbValue"],
-[data-testid="stSliderTickBar"] { color: var(--text); }
-
-/* ---------- 6. Our own cards ---------- */
-.dm-logo { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
-.dm-logo .dm-tooth { width: 58px; flex: none; }
-.dm-logo strong { display: block; font-family: var(--display); font-size: 1.5rem; line-height: 1.1; color: var(--accent-strong); }
-.dm-logo small, .dm-card small { color: var(--muted); }
-.stApp .dm-disclaimer { font-size: 0.8rem; color: var(--muted); line-height: 1.5; }
-
-.dm-header { margin: 1rem 0 0.25rem; animation: dm-from-left 0.55s cubic-bezier(0.2, 1.2, 0.4, 1) both; }
-.dm-header h2 { margin: 0; padding: 0; font-size: 2rem; font-weight: 800; }
-.stApp .dm-header h2 { color: var(--accent-strong); }
-.stApp .dm-header p { margin: 4px 0 0; color: var(--muted); }
-
+/* ---------- 7. Cards and answers ---------- */
 .dm-card {
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 22px;
-  box-shadow: var(--shadow);
-  padding: 20px 24px;
-  margin-bottom: 14px;
-  line-height: 1.65;
+  background: var(--card); border: 1px solid var(--border); border-radius: 18px;
+  box-shadow: var(--shadow); padding: 22px 26px; margin-bottom: 14px; line-height: 1.7;
   overflow-wrap: anywhere;    /* Long words never leave the card */
-  transition: border-color 0.2s, transform 0.3s cubic-bezier(0.2, 1.6, 0.4, 1);
-  animation: dm-from-right 0.6s cubic-bezier(0.2, 1.1, 0.4, 1) both;
+  animation: dm-up 0.65s var(--smooth) both;
 }
-.dm-card:hover { border-color: var(--accent); transform: translateY(-3px); }
-.dm-card h3 { margin: 0 0 6px; padding: 0; font-size: 1.25rem; font-weight: 700; }
 .dm-card p { margin: 0 0 8px; }
 .dm-card p:last-child { margin-bottom: 0; }
-.dm-notfound { background: var(--sun-soft); border-color: var(--sun); }
+.dm-card small { color: var(--muted); }
+.dm-notfound { background: var(--sand); border-color: var(--coral); }
 .dm-error { background: var(--bad-soft); border-color: var(--bad); }
 .dm-info { background: var(--accent-soft); border-color: var(--accent); }
-.dm-lecture strong { display: block; }
 
-/* The About cards: two columns, each with its own color. */
-.dm-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 16px; }
-.dm-grid .dm-card { margin: 0; }
-.dm-grid .dm-card:nth-child(odd) { animation-name: dm-from-left; }
-.dm-grid .dm-card:nth-child(1) { background: linear-gradient(150deg, #0FA39640, var(--card) 60%); }
-.dm-grid .dm-card:nth-child(2) { background: linear-gradient(150deg, #A04DF040, var(--card) 60%); animation-delay: 0.1s; }
-.dm-grid .dm-card:nth-child(3) { background: linear-gradient(150deg, #3B8BF540, var(--card) 60%); animation-delay: 0.2s; }
-.dm-grid .dm-card:nth-child(4) { background: linear-gradient(150deg, #FFB63D4D, var(--card) 60%); animation-delay: 0.3s; }
-.dm-grid .dm-card:nth-child(5) { background: linear-gradient(150deg, #F2598A40, var(--card) 60%); animation-delay: 0.4s; grid-column: 1 / -1; }
-
-/* The question looks like a chat bubble that comes from the right side. */
 .dm-question {
-  width: fit-content; max-width: 88%; margin: 18px 0 10px auto;
-  padding: 11px 20px; border-radius: 20px 20px 5px 20px;
-  background: linear-gradient(100deg, var(--button-1), var(--button-2));
-  overflow-wrap: anywhere;
-  animation: dm-from-right 0.45s cubic-bezier(0.2, 1.3, 0.4, 1) both;
+  width: fit-content; max-width: 85%; margin: 22px 0 12px; margin-inline-start: auto;
+  padding: 12px 20px; border-radius: 16px; overflow-wrap: anywhere;
+  background: linear-gradient(110deg, var(--deep-2), #0F6B69);
+  animation: dm-side-end 0.55s var(--smooth) both;
 }
-.stApp .dm-question p { margin: 0; font-weight: 700; color: #FFFFFF; }
-.dm-question + .dm-card { animation-name: dm-from-left; animation-delay: 0.12s; border-radius: 5px 22px 22px 22px; }
+.stApp .dm-question p { margin: 0; font-weight: 500; color: #FFFFFF; }
+.dm-question + .dm-card { animation-delay: 0.12s; }
 
 .dm-arabic-box {
-  background: var(--accent-soft);
-  border-radius: 16px;
-  padding: 14px 18px;
-  margin-top: 14px;
-  animation: dm-appear 0.6s 0.45s both;
+  background: var(--accent-soft); border-radius: 14px; padding: 16px 20px; margin-top: 16px;
+  animation: dm-up 0.6s 0.4s var(--smooth) both;
 }
+.dm-arabic-box p:nth-of-type(n + 2) { border-top: 1px solid var(--border); padding-top: 8px; }
+.dm-arabic-box bdi:first-child { font-weight: 700; color: var(--accent-strong); }
 
-.dm-sources { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
-.dm-source { animation: dm-pop 0.5s 0.4s cubic-bezier(0.2, 1.6, 0.4, 1) both; }
-.dm-source:nth-child(2) { animation-delay: 0.5s; }
-.dm-source:nth-child(3) { animation-delay: 0.6s; }
+.dm-sources { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.dm-source { animation: dm-up 0.5s 0.45s var(--smooth) both; }
 .dm-source summary {
-  display: inline-flex; gap: 8px; align-items: center;
-  cursor: pointer; list-style: none;
-  padding: 7px 16px; border-radius: 999px;
-  background: var(--accent-soft); color: var(--accent-strong);
-  font-size: 0.88rem; font-weight: 800;
-  transition: transform 0.25s cubic-bezier(0.2, 1.8, 0.4, 1);
+  display: inline-flex; gap: 9px; align-items: center; cursor: pointer; list-style: none;
+  padding: 8px 15px; border-radius: 10px;
+  background: var(--accent-soft); color: var(--accent-strong); font-size: 0.88rem; font-weight: 700;
+  transition: transform 0.25s var(--smooth), box-shadow 0.25s;
 }
 .dm-source summary::-webkit-details-marker { display: none; }
-.dm-source summary:hover { transform: scale(1.05); }
-.dm-source summary span { font-weight: 600; text-decoration: underline; }
-.dm-info .dm-source summary, .dm-info .dm-source-text { background: var(--solid); }
+.dm-source summary:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+.dm-source summary span { font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
+.dm-info .dm-source summary, .dm-info .dm-source-text { background: var(--card); }
 .dm-source[open] { width: 100%; }
 .dm-source-text {
-  white-space: pre-wrap;
-  margin-top: 8px; padding: 16px;
-  border: 1px solid var(--accent);
-  background: var(--bg); border-radius: 14px;
-  color: var(--text); font-size: 0.9rem;
-  animation: dm-appear 0.35s both;
+  white-space: pre-wrap; margin-top: 8px; padding: 16px;
+  background: var(--bg); border: 1px solid var(--border); border-radius: 12px;
+  color: var(--text); font-size: 0.92rem; animation: dm-up 0.35s both;
 }
+.st-key-chips { margin-block: 14px 6px; }
+.st-key-chips button { font-weight: 500; font-size: 0.93rem; }
 
-.dm-empty { text-align: center; padding: 26px 16px 6px; animation: dm-appear 0.6s both; }
-.dm-empty h3 { margin: 0; padding: 0; font-size: 1.6rem; font-weight: 700; }
-.stApp .dm-empty p { margin: 4px 0 0; color: var(--muted); }
-/* A small arrow that jumps, pointing at the upload area. */
-.dm-arrow {
-  width: 34px; height: 38px; margin: 12px auto 0;
-  background: linear-gradient(var(--button-2), var(--accent));
-  clip-path: polygon(36% 0, 64% 0, 64% 50%, 100% 50%, 50% 100%, 0 50%, 36% 50%);
-  animation: dm-hop 1.3s ease-in-out infinite;
-}
-
-.st-key-chips button { border-radius: 999px; font-size: 0.92rem; }
-.st-key-chips .stButton { animation: dm-pop 0.5s cubic-bezier(0.2, 1.6, 0.4, 1) both; }
-.st-key-chips > :nth-child(2) .stButton { animation-delay: 0.1s; }
-.st-key-chips > :nth-child(3) .stButton { animation-delay: 0.2s; }
-
-/* ---------- 7. Quiz ---------- */
-.dm-quiz-question { font-size: 1.15rem; }
-.dm-quiz-question p { font-weight: 700; }
-[class*="st-key-options_"] button, [class*="st-key-options_"] button > div {
-  justify-content: flex-start;
-  text-align: start;
-}
-[class*="st-key-options_"] button p { unicode-bidi: plaintext; }
-/* The four options fly in, one from each side in turn. */
-[class*="st-key-options_"] .stButton { animation: dm-from-left 0.5s cubic-bezier(0.2, 1.2, 0.4, 1) both; }
-[class*="st-key-options_"] > :nth-child(even) .stButton { animation-name: dm-from-right; }
-[class*="st-key-options_"] > :nth-child(2) .stButton { animation-delay: 0.08s; }
-[class*="st-key-options_"] > :nth-child(3) .stButton { animation-delay: 0.16s; }
-[class*="st-key-options_"] > :nth-child(4) .stButton { animation-delay: 0.24s; }
+/* ---------- 8. Quiz ---------- */
+.dm-quiz-question { margin: 8px 0 4px; animation: dm-side-end 0.6s var(--smooth) both; }
+.stApp .dm-quiz-question p { margin: 0; font-family: var(--display); font-size: 1.25rem; font-weight: 600; line-height: 1.55; }
+[class*="st-key-options_"] button, [class*="st-key-options_"] button > div { justify-content: flex-start; text-align: start; }
+[class*="st-key-options_"] button { min-height: 54px; padding-inline: 18px; font-weight: 500; }
+[class*="st-key-options_"] button :is(div, span, p) { width: 100%; }
+[class*="st-key-options_"] button p { unicode-bidi: plaintext; text-align: start; }
+[class*="st-key-options_"] .stButton { animation: dm-side-end 0.55s var(--smooth) both; }
+[class*="st-key-options_"] > :nth-child(2) .stButton { animation-delay: 0.07s; }
+[class*="st-key-options_"] > :nth-child(3) .stButton { animation-delay: 0.14s; }
+[class*="st-key-options_"] > :nth-child(4) .stButton { animation-delay: 0.21s; }
 
 .dm-option {
-  border: 2px solid var(--border); border-radius: 16px;
-  background: var(--solid); padding: 12px 18px; margin-bottom: 10px;
+  position: relative; border: 1px solid var(--border); border-radius: 12px;
+  background: var(--card); padding: 14px 18px; margin-bottom: 12px;
 }
-.dm-option.correct { background: var(--good-soft); border-color: var(--good); animation: dm-tada 0.7s ease; }
-.dm-option.wrong { background: var(--bad-soft); border-color: var(--bad); animation: dm-shake 0.16s ease 3; }
+.dm-option.correct { background: var(--good-soft); border-color: var(--good); }
+/* A ring that spreads out from the right answer. */
+.dm-option.correct::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit;
+  border: 2px solid var(--good); animation: dm-ripple 0.9s ease-out 2 both;
+}
+.dm-option.wrong { background: var(--bad-soft); border-color: var(--bad); animation: dm-shake 0.14s ease 3; }
 .dm-option b { float: inline-end; font-size: 0.85rem; margin-inline-start: 10px; }
 .dm-option.correct b { color: var(--good); }
 .dm-option.wrong b { color: var(--bad); }
 
 .dm-score { text-align: center; padding: 34px 24px; }
-/* The score ring fills from 0 to --score (set in app.py). */
+/* The ring fills from 0 to --score (set in app.py). */
 .dm-ring {
-  width: 190px; height: 190px; margin: 0 auto 16px; border-radius: 50%;
+  width: 190px; height: 190px; margin: 0 auto 18px; border-radius: 50%;
   display: grid; place-content: center;
   background:
-    radial-gradient(circle, var(--solid) 60%, transparent 61%),
-    conic-gradient(var(--sun), var(--button-2), var(--accent) calc(var(--percent) * 1%), var(--border) 0);
+    radial-gradient(circle, var(--card) 62%, transparent 63%),
+    conic-gradient(var(--accent), var(--coral) calc(var(--percent) * 1%), var(--border) 0);
   --percent: var(--score);
   animation: dm-fill 1.5s cubic-bezier(0.3, 0, 0.2, 1);
 }
-.dm-ring strong { font-family: var(--display); font-size: 2.6rem; line-height: 1; color: var(--accent-strong); }
-.stApp .dm-score p { font-size: 1.1rem; font-weight: 700; }
+.dm-ring strong { font-family: var(--display); font-size: 2.4rem; font-weight: 700; line-height: 1.2; }
+.stApp .dm-score p { font-size: 1.08rem; font-weight: 600; }
 
-[data-testid="stProgressBarTrack"] { background: var(--border); height: 12px; border-radius: 99px; overflow: hidden; }
-[data-testid="stProgressBarTrack"] > div {
-  height: 100%;
-  background: linear-gradient(90deg, var(--sun), var(--button-2), var(--accent));
-  transition: transform 0.7s cubic-bezier(0.2, 1.2, 0.4, 1);
+/* ---------- 9. Checklist ---------- */
+/* The steps hang on one vertical line, because their order matters. */
+.st-key-timeline { position: relative; padding-inline-start: 34px; margin-block: 14px; }
+.st-key-timeline::before {
+  content: ""; position: absolute; inset-block: 8px; inset-inline-start: 9px; width: 2px;
+  background: linear-gradient(var(--accent), var(--coral)); transform-origin: top;
 }
-
-/* ---------- 8. Checklist ---------- */
 [class*="st-key-step_"] {
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 20px;
-  padding: 16px 20px;
-  box-shadow: var(--shadow);
-  transition: background-color 0.3s, border-color 0.2s,
-              transform 0.3s cubic-bezier(0.2, 1.6, 0.4, 1);
-  /* Each step slides in from the left when it is scrolled into view. */
-  animation: dm-from-left 0.55s cubic-bezier(0.2, 1.1, 0.4, 1) both;
+  position: relative; background: var(--card); border: 1px solid var(--border);
+  border-radius: 14px; padding: 16px 20px; gap: 8px !important;
+  transition: background-color 0.3s, border-color 0.2s, box-shadow 0.3s;
 }
-[class*="st-key-step_"]:nth-child(even) { animation-name: dm-from-right; }
-[class*="st-key-step_"]:hover { border-color: var(--accent); transform: translateX(5px); }
+[class*="st-key-step_"]:hover { border-color: var(--accent); box-shadow: var(--shadow); }
+/* The dot of the step on the line. It fills when the step is ticked. */
+[class*="st-key-step_"]::before {
+  content: ""; position: absolute; top: 22px; inset-inline-start: -33px; width: 16px; height: 16px;
+  box-sizing: border-box; border-radius: 50%; background: var(--bg); border: 3px solid var(--accent);
+  transition: background-color 0.3s, transform 0.4s var(--smooth);
+}
+[class*="st-key-step_"]:has(input:checked)::before { background: var(--accent); transform: scale(1.25); }
 [class*="st-key-step_"] label p {
-  unicode-bidi: plaintext;
-  text-decoration: line-through;
-  text-decoration-color: transparent;
+  unicode-bidi: plaintext; text-decoration: line-through; text-decoration-color: transparent;
   transition: text-decoration-color 0.35s, color 0.35s;
 }
-/* A ticked step: the line appears and the card turns green. */
 [class*="st-key-step_"]:has(input:checked) { background: var(--good-soft); border-color: var(--good); }
-[class*="st-key-step_"]:has(input:checked) label p {
-  color: var(--good);
-  text-decoration-color: var(--good);
-}
+[class*="st-key-step_"]:has(input:checked) label p { color: var(--good); text-decoration-color: var(--good); }
 
-/* ---------- 9. Loading and confetti ---------- */
-.dm-loading { display: flex; align-items: center; gap: 18px; padding: 14px 4px; }
-.dm-brushing { position: relative; width: 84px; flex: none; }
-.dm-brushing .dm-tooth { width: 74px; animation-duration: 0.9s; }
-/* A toothbrush made of two boxes: the handle, and ::before is the bristles. */
-.dm-brush {
-  position: absolute; left: 4px; top: 44px; width: 84px; height: 10px;
-  border-radius: 9px; background: #F2598A;
-  animation: dm-brush 0.45s ease-in-out infinite alternate;
-}
-.dm-brush::before {
-  content: ""; position: absolute; left: 4px; bottom: 9px; width: 26px; height: 11px;
-  border-radius: 4px 4px 0 0; background: #6FD6F2;
-}
-.stApp .dm-loading p { margin: 0; font-weight: 700; color: var(--accent-strong); }
-.dm-dots { display: flex; gap: 7px; margin-top: 8px; }
-.dm-dots span {
-  width: 11px; height: 11px; border-radius: 50%; background: var(--accent);
-  animation: dm-hop 0.9s ease-in-out infinite;
-}
-.dm-dots span:nth-child(2) { animation-delay: 0.15s; background: var(--button-2); }
-.dm-dots span:nth-child(3) { animation-delay: 0.3s; background: var(--sun); }
-
+/* ---------- 10. Loading and confetti ---------- */
+.dm-loading { display: flex; align-items: center; gap: 16px; padding: 14px 2px; }
+.dm-scan { width: 58px; height: 58px; flex: none; }
+.stApp .dm-loading p { margin: 0; font-weight: 600; color: var(--accent-strong); }
 .dm-confetti { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 99; }
 .dm-confetti i {
-  position: absolute; top: -20px; width: 10px; height: 15px; border-radius: 3px;
-  opacity: 0; animation: dm-fall 3s ease-in 1 both;
+  position: absolute; top: -20px; width: 8px; height: 14px; border-radius: 2px;
+  opacity: 0; animation: dm-fall 3.2s ease-in 1 both;
 }
-.dm-confetti i:nth-child(3n) { border-radius: 50%; height: 10px; }
-/* A small burst after one correct answer. --x and --y are set in src/ui.py. */
-.dm-burst { position: relative; height: 0; z-index: 9; pointer-events: none; }
-.dm-burst i {
-  position: absolute; left: 50%; top: 0; width: 11px; height: 11px; border-radius: 50%;
-  animation: dm-burst 0.95s cubic-bezier(0.1, 0.8, 0.3, 1) both;
-}
-.dm-burst i:nth-child(2n) { border-radius: 3px; }
 
-/* ---------- 10. Animations ---------- */
-@keyframes dm-appear { from { opacity: 0; transform: translateY(16px); } }
-@keyframes dm-from-left { from { opacity: 0; transform: translateX(-60px) rotate(-1.5deg); } }
-@keyframes dm-from-right { from { opacity: 0; transform: translateX(60px) rotate(1.5deg); } }
-@keyframes dm-pop { from { opacity: 0; transform: scale(0.85); } }
-@keyframes dm-word { from { opacity: 0; transform: translateY(34px) rotate(8deg); } }
-@keyframes dm-flow { from { background-position: 0 0; } to { background-position: 100% 0; } }
-@keyframes dm-shine { 0%, 45% { transform: translateX(-120%); } 85%, 100% { transform: translateX(380%); } }
-@keyframes dm-bob { 50% { transform: translateY(-9px) rotate(2deg); } }
-@keyframes dm-hop { 50% { transform: translateY(-9px); } }
-@keyframes dm-brush { from { transform: translateX(-9px); } to { transform: translateX(11px); } }
-@keyframes dm-tada { 30% { transform: scale(1.04) rotate(-0.8deg); } 60% { transform: scale(1.04) rotate(0.8deg); } }
-@keyframes dm-shake { 25% { transform: translateX(-7px); } 75% { transform: translateX(7px); } }
+/* ---------- 11. Animations ---------- */
+@keyframes dm-up { from { opacity: 0; transform: translateY(26px); } }
+@keyframes dm-side { from { opacity: 0; transform: translateX(-40px); } }
+@keyframes dm-side-end { from { opacity: 0; transform: translateX(40px); } }
+@keyframes dm-word { from { opacity: 0; transform: translateY(0.7em); clip-path: inset(0 0 100% 0); } to { clip-path: inset(-20% -5% -30% -5%); } }
+@keyframes dm-flow { from { background-position: 0 0; } to { background-position: 100% 100%; } }
+@keyframes dm-drift { to { transform: translate(-22vw, 26vh) scale(1.15); } }
+@keyframes dm-ripple { from { opacity: 0.8; } to { opacity: 0; transform: scale(1.04, 1.35); } }
+@keyframes dm-shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
 @keyframes dm-fill { from { --percent: 0; } }
-@keyframes dm-drift-1 { to { transform: translate(24vw, 16vh) scale(1.15); } }
-@keyframes dm-drift-2 { to { transform: translate(-26vw, 24vh) scale(0.9); } }
-@keyframes dm-drift-3 { to { transform: translate(-20vw, -22vh) scale(1.2); } }
-@keyframes dm-rise {
-  0% { opacity: 0; transform: translateY(0) rotate(-12deg); }
-  12%, 80% { opacity: 0.34; }
-  50% { transform: translateY(-58vh) translateX(28px) rotate(16deg); }
-  100% { opacity: 0; transform: translateY(-116vh) rotate(-12deg); }
-}
+@keyframes dm-grow-x { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes dm-grow-y { from { transform: scaleY(0); } }
 @keyframes dm-fall {
   from { opacity: 1; transform: translateY(0) rotate(0); }
-  to { opacity: 0; transform: translateY(95vh) translateX(40px) rotate(620deg); }
-}
-@keyframes dm-burst {
-  from { opacity: 1; transform: translate(0, 0) scale(0.4); }
-  to { opacity: 0; transform: translate(var(--x), var(--y)) scale(1.2) rotate(240deg); }
+  to { opacity: 0; transform: translateY(95vh) translateX(40px) rotate(560deg); }
 }
 
-/* ---------- 11. Phones and reduced motion ---------- */
-@media (max-width: 640px) {
-  [data-testid="stMainBlockContainer"] { padding: 3.2rem 1rem 4rem; }
-  .dm-hero { padding: 20px; gap: 10px; border-radius: 24px; }
-  .dm-hero .dm-tooth { width: 104px; }
-  .dm-hero.small .dm-tooth { width: 56px; }
-  .dm-header h2 { font-size: 1.6rem; }
-  .dm-card { padding: 16px 18px; }
-  [data-testid="stTabs"] [role="tablist"] { gap: 3px; padding: 5px; }
-  [data-testid="stTab"] { padding: 0 5px; }
-  [data-testid="stTab"] p { font-size: 0.86rem; }
+/* These animations follow the scrolling, not the clock. "view()" means: play
+   while the element enters the screen. Older browsers skip this block. */
+@supports (animation-timeline: view()) {
+  .st-key-topbar::after { animation: dm-grow-x linear both; animation-timeline: scroll(); }
+  .dm-header, .dm-how, .dm-about > div, [class*="st-key-step_"] {
+    animation: dm-up linear both; animation-timeline: view(); animation-range: entry 0% entry 90%;
+  }
+  .dm-how:nth-child(2), .dm-about > div:nth-child(2) { animation-range: entry 15% entry 110%; }
+  .dm-how:nth-child(3), .dm-about > div:nth-child(3) { animation-range: entry 30% entry 130%; }
+  .dm-header h2::after {
+    animation: dm-grow-x linear both; transform-origin: left;
+    animation-timeline: view(); animation-range: entry 60% cover 30%;
+  }
+  .stApp:has(.dm-ar) .dm-header h2::after { transform-origin: right; }
+  .st-key-timeline::before { animation: dm-grow-y linear both; animation-timeline: view(); animation-range: entry 20% cover 65%; }
+}
+
+/* ---------- 12. Phones and reduced motion ---------- */
+@media (max-width: 900px) {
+  .dm-logo small { display: none; }
+  .dm-steps, .dm-about { grid-template-columns: 1fr; }
+}
+@media (max-width: 700px) {
+  [data-testid="stMainBlockContainer"] { padding: 0 18px; }
+  .st-key-hero { padding: 34px 0 40px; }
+  .dm-anatomy { max-width: 340px; }
+  [class*="st-key-section_"] { padding: 48px 0; }
+  .st-key-section_about { padding-bottom: 110px; }
+  .dm-card { padding: 18px; }
+  /* The links move to the bottom of the screen, near the thumb. */
+  .dm-nav {
+    position: fixed; inset: auto 0 0; z-index: 60; justify-content: space-around;
+    padding: 5px 6px; background: var(--card); border-top: 1px solid var(--border);
+  }
+  .stApp .dm-nav a { font-size: 0.86rem; padding: 12px 8px; }
 }
 
 /* Some people get dizzy from movement and turn it off in their system. */
 @media (prefers-reduced-motion: reduce) {
-  .stApp *, .stApp *::before, .stApp *::after {
-    animation: none !important;
-    transition: none !important;
-  }
-  .dm-confetti, .dm-burst, .dm-floater { display: none; }
+  .stApp *, .stApp *::before, .stApp *::after { animation: none !important; transition: none !important; }
+  .st-key-topbar::after { transform: none; }
+  [data-testid="stMain"] { scroll-behavior: auto; }
+  .dm-confetti { display: none; }
 }
+
+/* Arabic words for the two texts that Streamlit writes itself (upload area). */
+.stApp:has(.dm-ar) [data-testid="stFileUploaderDropzone"] button p { font-size: 0; }
+.stApp:has(.dm-ar) [data-testid="stFileUploaderDropzone"] button p::after { content: "اختار ملف"; font-size: 1rem; }

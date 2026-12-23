@@ -1,0 +1,47 @@
+<!-- Cross-section of a molar. SVG is a picture written as text: each line is one shape. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="20 50 540 480" width="1080" height="960">
+  <defs>
+    <linearGradient id="dentin" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7FD6C8" stop-opacity="0.26"/>
+      <stop offset="1" stop-color="#7FD6C8" stop-opacity="0.02"/>
+    </linearGradient>
+  </defs>
+  <style>
+    /* pathLength="1" makes every line count as 1 long, so the same animation
+       can draw all of them. */
+    .line { fill: none; stroke-linecap: round; stroke-linejoin: round;
+            stroke-dasharray: 1; animation: draw 2.4s ease-in-out both; }
+    .second { animation-delay: 0.5s; }
+    .third { animation-delay: 1s; }
+    .label { animation: show 0.7s ease-out both; }
+    .label text { font: 600 17px "Segoe UI", system-ui, sans-serif; fill: #E9F7F4; }
+    .label path { stroke: #8FB9B6; stroke-width: 1.5; fill: none; }
+    .label circle { fill: #F2A083; }
+    .pulp { animation: beat 3.2s ease-in-out 2s infinite; }
+    .scan { animation: scan 6s ease-in-out 2.6s infinite; opacity: 0; }
+    @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+    @keyframes show { from { opacity: 0; transform: translateX(-14px); } }
+    @keyframes beat { 50% { fill-opacity: 0.75; } }
+    @keyframes scan {
+      0% { opacity: 0; transform: translateY(0); }
+      12%, 88% { opacity: 0.8; }
+      100% { opacity: 0; transform: translateY(425px); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .line, .label, .pulp, .scan { animation: none; }
+    }
+  </style>
+  <path fill="url(#dentin)" d="M120 210C105 150 120 95 160 85C185 79 205 100 230 100C255 100 275 79 300 85C340 95 355 150 340 210C337 232 330 250 325 265C335 330 330 420 305 490C298 508 282 506 278 488C268 430 262 370 230 345C198 370 192 430 182 488C178 506 162 508 155 490C130 420 125 330 135 265C130 250 123 232 120 210Z"/>
+  <path class="pulp" fill="#E8795A" fill-opacity="0.4" d="M185 210C185 180 200 178 212 190C222 198 238 198 248 190C260 178 275 180 275 210C278 240 285 270 288 320C291 380 296 430 292 478C285 430 276 370 262 322C252 296 208 296 198 322C184 370 175 430 168 478C164 430 169 380 172 320C175 270 182 240 185 210Z"/>
+  <path class="line" pathLength="1" stroke="#E9F7F4" stroke-width="3.5" d="M120 210C105 150 120 95 160 85C185 79 205 100 230 100C255 100 275 79 300 85C340 95 355 150 340 210C337 232 330 250 325 265C335 330 330 420 305 490C298 508 282 506 278 488C268 430 262 370 230 345C198 370 192 430 182 488C178 506 162 508 155 490C130 420 125 330 135 265C130 250 123 232 120 210Z"/>
+  <path class="line second" pathLength="1" stroke="#7FD6C8" stroke-width="2.5" d="M135 262C150 235 140 160 165 135C185 120 208 142 230 142C252 142 275 120 295 135C320 160 310 235 325 262"/>
+  <path class="line second" pathLength="1" stroke="#F2A083" stroke-width="2.5" d="M185 210C185 180 200 178 212 190C222 198 238 198 248 190C260 178 275 180 275 210C278 240 285 270 288 320C291 380 296 430 292 478C285 430 276 370 262 322C252 296 208 296 198 322C184 370 175 430 168 478C164 430 169 380 172 320C175 270 182 240 185 210Z"/>
+  <path class="line third" pathLength="1" stroke="#F2A083" stroke-width="3" d="M34 300C80 292 100 262 131 268M329 268C360 262 376 290 410 300"/>
+  <path fill="none" stroke="#8FB9B6" stroke-width="2" stroke-dasharray="3 7" stroke-linecap="round" d="M34 352C74 342 104 334 126 338M333 338C352 334 378 344 410 352"/>
+  <path class="scan" stroke="#7FD6C8" stroke-width="2" d="M84 80H376"/>
+  <g class="label" style="animation-delay:1.3s"><circle cx="326" cy="128" r="4.5"/><path d="M330 128L385 105H424"/><text x="432" y="111">Enamel</text></g>
+  <g class="label" style="animation-delay:1.5s"><circle cx="298" cy="190" r="4.5"/><path d="M302 190L385 172H424"/><text x="432" y="178">Dentin</text></g>
+  <g class="label" style="animation-delay:1.7s"><circle cx="258" cy="232" r="4.5"/><path d="M262 232L385 237H424"/><text x="432" y="243">Pulp</text></g>
+  <g class="label" style="animation-delay:1.9s"><circle cx="384" cy="293" r="4.5"/><path d="M388 293L402 303H424"/><text x="432" y="309">Gingiva</text></g>
+  <g class="label" style="animation-delay:2.1s"><circle cx="289" cy="420" r="4.5"/><path d="M293 420L385 400H424"/><text x="432" y="406">Root canal</text></g>
+</svg>

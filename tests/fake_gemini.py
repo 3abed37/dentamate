@@ -44,17 +44,16 @@ def generate_raw_json(prompt: str, system: str, schema: type) -> str:
     """Return a fixed but valid reply for each kind of request."""
     if schema.__name__ == "QAReply":
         first_excerpt = prompt.split("[Excerpt 1]\n")[1].split("\n\n")[0]
-        wants_arabic = "Egyptian Arabic" in prompt
+        wants_arabic = "1 to 4 hard dental" in prompt
         reply = {
             "found": True,
             "answer": "FAKE ANSWER: " + first_excerpt[:150],
             "source_numbers": [1],
-            "arabic_explanation": (
-                "العزل (Isolation): يعني نخلّي مكان الشغل ناشف ونضيف.\n"
-                "المشبك (Clamp): حتة معدن بتمسك الـ rubber dam حوالين السنة."
-                if wants_arabic
-                else ""
-            ),
+            "hard_terms": [
+                {"term": "Clamp", "meaning": "حتة معدن بتمسك في السنة وبتثبّت الشيت."}
+            ]
+            if wants_arabic
+            else [],
         }
     elif schema.__name__ == "Quiz":
         count = int(re.search(r"exactly (\d+)", prompt).group(1))
